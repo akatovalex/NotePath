@@ -210,18 +210,6 @@ public sealed class GuitarFretboardControl : FrameworkElement
             new Rect(LeftMargin, TopMargin - 8, boardW, boardH + 16),
             4, 4);
 
-        // Подсветка активной 7-ладовой зоны клавиатуры (BaseFret + 1 .. BaseFret + 7)
-        if (_showKeyboardZone)
-        {
-            double zoneLeft = LeftMargin + _baseFret * fretW;
-            double zoneWidth = Math.Min(7 * fretW, LeftMargin + boardW - zoneLeft);
-            dc.DrawRoundedRectangle(
-                new SolidColorBrush(Color.FromArgb(22, 99, 102, 241)),
-                new Pen(new SolidColorBrush(Color.FromArgb(90, 129, 140, 248)), 1.2),
-                new Rect(zoneLeft + 1, TopMargin - 7, Math.Max(4, zoneWidth - 2), boardH + 14),
-                4, 4);
-        }
-
         var inlayBrush = new SolidColorBrush(Color.FromRgb(64, 68, 82));
         int[] singleDots = { 3, 5, 7, 9 };
         foreach (int f in singleDots)
@@ -244,13 +232,10 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
             if (f > 0)
             {
-                bool inZone = _showKeyboardZone && f >= _baseFret + 1 && f <= _baseFret + 7;
-                var numBrush = inZone
-                    ? new SolidColorBrush(Color.FromRgb(165, 180, 252))
-                    : (f is 3 or 5 or 7 or 9 or 12)
-                        ? new SolidColorBrush(Color.FromRgb(180, 188, 204))
-                        : new SolidColorBrush(Color.FromRgb(105, 112, 128));
-                var ft = new FormattedText(f.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 10, numBrush, dpi);
+                var numBrush = (f is 3 or 5 or 7 or 9 or 12)
+                    ? new SolidColorBrush(Color.FromRgb(180, 188, 204))
+                    : new SolidColorBrush(Color.FromRgb(115, 122, 138));
+                var ft = new FormattedText(f.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 10.5, numBrush, dpi);
                 dc.DrawText(ft, new Point(x - fretW * 0.5 - ft.Width * 0.5, TopMargin + boardH + 10));
             }
         }
@@ -280,10 +265,13 @@ public sealed class GuitarFretboardControl : FrameworkElement
             }
         }
 
-        // Подсказки клавиш раскладки (M..Z, J..A, U..Q, 7..1, F5..F1)
+        // Жирные высококонтрастные подсказки клавиш на грифе с подложкой
         if (_showKeyboardZone)
         {
-            var hintBrush = new SolidColorBrush(Color.FromArgb(145, 165, 180, 252));
+            var hintTextBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240));
+            var hintPillBrush = new SolidColorBrush(Color.FromArgb(225, 22, 25, 34));
+            var hintPillPen = new Pen(new SolidColorBrush(Color.FromArgb(140, 100, 116, 139)), 0.9);
+
             for (int s = 0; s < StringCount; s++)
             {
                 double y = GetStringY(s, boardH);
@@ -297,7 +285,16 @@ public sealed class GuitarFretboardControl : FrameworkElement
                     if (_highlightedPositions.Contains((s, fret)) || _openActivePositions.Contains((s, fret))) continue;
 
                     double x = LeftMargin + (fret - 0.5) * fretW;
-                    var ft = new FormattedText(keyLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 9, hintBrush, dpi);
+                    var ft = new FormattedText(keyLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, 11.5, hintTextBrush, dpi);
+
+                    double pillW = Math.Max(18.0, ft.Width + 8.0);
+                    double pillH = ft.Height + 2.0;
+                    dc.DrawRoundedRectangle(
+                        hintPillBrush,
+                        hintPillPen,
+                        new Rect(x - pillW * 0.5, y - pillH * 0.5, pillW, pillH),
+                        4, 4);
+
                     dc.DrawText(ft, new Point(x - ft.Width * 0.5, y - ft.Height * 0.5));
                 }
             }

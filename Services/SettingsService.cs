@@ -15,10 +15,10 @@ public sealed class AppSettings
     public int WindowLeftPx { get; set; }
     public int WindowTopPx { get; set; }
     public int WindowWidthPx { get; set; } = 1280;
-    public int WindowHeightPx { get; set; } = 780;
+    public int WindowHeightPx { get; set; } = 845;
     public int LastActiveTab { get; set; }
     public double MasterVolume { get; set; } = 0.72;
-    public InstrumentTimbre PreferredTimbre { get; set; } = InstrumentTimbre.GrandPiano;
+    public InstrumentTimbre PreferredTimbre { get; set; } = InstrumentTimbre.SteinwayGrand;
     public InstrumentTimbre PreferredGuitarTimbre { get; set; } = InstrumentTimbre.AcousticGuitar;
     public bool ShowNoteLabels { get; set; } = true;
     public bool ShowKeyboardHints { get; set; } = true;
@@ -133,12 +133,6 @@ public static class WindowPlacementHelper
     private const uint SWP_NOZORDER = 0x0004;
     private const uint SWP_NOACTIVATE = 0x0010;
 
-    /// <summary>
-    /// Возвращает коэффициент масштаба интерфейса:
-    /// Full HD (1920x1080 и ниже) = 1.0 (без изменений),
-    /// 2K / QHD (от 2300x1300) = 1.18,
-    /// 4K UHD (от 3400x1900) = 1.28.
-    /// </summary>
     public static double GetResolutionTextScale(Window window)
     {
         IntPtr hwnd = new WindowInteropHelper(window).Handle;
@@ -196,7 +190,6 @@ public static class WindowPlacementHelper
             }
         }
 
-        // Первый запуск или отключённый монитор — широкое центрированное окно в рабочей области
         IntPtr primary = MonitorFromPoint(new POINT { X = 0, Y = 0 }, MONITOR_DEFAULTTOPRIMARY);
         var pmi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
         if (primary != IntPtr.Zero && GetMonitorInfo(primary, ref pmi))
@@ -207,7 +200,7 @@ public static class WindowPlacementHelper
 
             double scale = GetResolutionTextScale(window);
             int targetW = (int)Math.Round(1280 * scale);
-            int targetH = (int)Math.Round(780 * scale);
+            int targetH = (int)Math.Round(845 * scale);
 
             width = Math.Min(targetW, maxW - 40);
             height = Math.Min(targetH, maxH - 40);

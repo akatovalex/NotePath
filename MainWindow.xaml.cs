@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private readonly AudioEngine _audio = new();
     private readonly AppSettings _settings = SettingsService.Load();
     private readonly DispatcherTimer _metronomeTimer = new();
+    private readonly DispatcherTimer _pianoKeyWatchdog = new();
     private readonly HashSet<Key> _heldKeys = new();
     private readonly Dictionary<Key, int> _heldPianoNotes = new();
 
@@ -110,6 +111,9 @@ public partial class MainWindow : Window
         _metronomeTimer.Tick += OnMetronomeTick;
         UpdateMetronomeInterval();
 
+        _pianoKeyWatchdog.Interval = TimeSpan.FromMilliseconds(30);
+        _pianoKeyWatchdog.Tick += OnPianoKeyWatchdogTick;
+
         InitializeInstruments();
         InitializeCourseFilters();
         SwitchTab(_settings.LastActiveTab);
@@ -132,8 +136,35 @@ public partial class MainWindow : Window
         ReleaseAllHeldInputs();
     }
 
+    private void OnPianoKeyWatchdogTick(object? sender, EventArgs e)
+    {
+        if (_heldPianoNotes.Count == 0)
+        {
+            _pianoKeyWatchdog.Stop();
+            return;
+        }
+
+        foreach (var kv in _heldPianoNotes.ToList())
+        {
+            if (!Keyboard.IsKeyDown(kv.Key))
+            {
+                _heldPianoNotes.Remove(kv.Key);
+                _heldKeys.Remove(kv.Key);
+                FreePiano.SetExternalNoteState(kv.Value, false);
+                LessonPiano.SetExternalNoteState(kv.Value, false);
+                _audio.NoteOff(kv.Value);
+            }
+        }
+
+        if (_heldPianoNotes.Count == 0)
+        {
+            _pianoKeyWatchdog.Stop();
+        }
+    }
+
     private void ReleaseAllHeldInputs()
     {
+        _pianoKeyWatchdog.Stop();
         _heldKeys.Clear();
         _heldPianoNotes.Clear();
         FreePiano.ReleaseAllNotes();
@@ -170,6 +201,8 @@ public partial class MainWindow : Window
     {
         _metronomeTimer.Stop();
         _metronomeTimer.Tick -= OnMetronomeTick;
+        _pianoKeyWatchdog.Stop();
+        _pianoKeyWatchdog.Tick -= OnPianoKeyWatchdogTick;
         LocationChanged -= OnWindowLocationChanged;
         Deactivated -= OnWindowDeactivated;
         _playbackCts?.Cancel();
@@ -204,7 +237,7 @@ public partial class MainWindow : Window
         ComboPianoTimbre.SelectedIndex = pianoIdx >= 0 ? pianoIdx : 0;
 
         int guitarIdx = Array.FindIndex(MusicTheory.AllTimbres, t => t.Timbre == _settings.PreferredGuitarTimbre);
-        ComboGuitarTimbre.SelectedIndex = guitarIdx >= 0 ? guitarIdx : 3;
+        ComboGuitarTimbre.SelectedIndex = guitarIdx >= 0 ? guitarIdx : 4;
 
         FreePiano.ShowNoteLabels = _settings.ShowNoteLabels;
         FreePiano.ShowKeyboardHints = _settings.ShowKeyboardHints;
@@ -483,7 +516,7 @@ public partial class MainWindow : Window
         int idx = ComboPianoTimbre.SelectedIndex;
         return idx >= 0 && idx < MusicTheory.AllTimbres.Length
             ? MusicTheory.AllTimbres[idx].Timbre
-            : InstrumentTimbre.GrandPiano;
+            : InstrumentTimbre.SteinwayGrand;
     }
 
     private InstrumentTimbre GetSelectedGuitarTimbre()
@@ -991,6 +1024,20 @@ public partial class MainWindow : Window
         // 1. Управление гитарой на вкладке «Гитара»
         if (ViewGuitar.Visibility == Visibility.Visible)
         {
+            // Сдвиг позиции грифа клавишами +, -, Num +, Num -
+            if (actualKey is Key.OemPlus or Key.Add)
+            {
+                e.Handled = true;
+                ShiftGuitarBaseFret(1);
+                return;
+            }
+            if (actualKey is Key.OemMinus or Key.Subtract)
+            {
+                e.Handled = true;
+                ShiftGuitarBaseFret(-1);
+                return;
+            }
+
             // Пробел: играет выбранный пресет аккорда, либо ручное зажатие, либо выбранный лад
             if (actualKey == Key.Space)
             {
@@ -1035,18 +1082,20 @@ public partial class MainWindow : Window
             }
         }
 
-        // 2. Управление пианино с клавиатуры
-        if (e.IsRepeat || !_keyToOffset.TryGetValue(actualKey, out int offset)) return;
+        // 2. Управление пианино с клавиатуры (без залипания подсветки)
+        if (!_keyToOffset.TryGetValue(actualKey, out int offset)) return;
         bool pianoVisible = ViewPiano.Visibility == Visibility.Visible ||
                             (ViewLessonRunner.Visibility == Visibility.Visible && PanelExercisePiano.Visibility == Visibility.Visible);
         if (!pianoVisible) return;
 
         e.Handled = true;
-        if (!_heldKeys.Add(actualKey)) return;
+        if (e.IsRepeat || _heldPianoNotes.ContainsKey(actualKey)) return;
 
+        _heldKeys.Add(actualKey);
         int baseMidi = (_activeTab == 1 ? _settings.PianoBaseOctave : 3) * 12 + 12;
         int midi = baseMidi + offset;
         _heldPianoNotes[actualKey] = midi;
+        _pianoKeyWatchdog.Start();
 
         if (ViewLessonRunner.Visibility == Visibility.Visible)
         {
@@ -1298,21 +1347,16 @@ public partial class MainWindow : Window
         FreePiano.ClearAllHighlights();
     }
 
-    private void OnBaseFretDownClick(object sender, RoutedEventArgs e)
+    private void ShiftGuitarBaseFret(int delta)
     {
-        _guitarBaseFret = Math.Max(0, _guitarBaseFret - 1);
+        _guitarBaseFret = Math.Clamp(_guitarBaseFret + delta, 0, 5);
         FreeGuitar.BaseFret = _guitarBaseFret;
         TxtBaseFretLabel.Text = $"Лады {_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
         if (_isManualChordMode) UpdateManualGuitarVisualization();
     }
 
-    private void OnBaseFretUpClick(object sender, RoutedEventArgs e)
-    {
-        _guitarBaseFret = Math.Min(5, _guitarBaseFret + 1);
-        FreeGuitar.BaseFret = _guitarBaseFret;
-        TxtBaseFretLabel.Text = $"Лады {_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
-        if (_isManualChordMode) UpdateManualGuitarVisualization();
-    }
+    private void OnBaseFretDownClick(object sender, RoutedEventArgs e) => ShiftGuitarBaseFret(-1);
+    private void OnBaseFretUpClick(object sender, RoutedEventArgs e) => ShiftGuitarBaseFret(1);
 
     private void OnActivateManualChordModeClick(object sender, RoutedEventArgs e)
     {

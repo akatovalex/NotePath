@@ -26,10 +26,17 @@ public sealed class AudioEngine : IDisposable
         public readonly double FracDelay;
         public readonly double LoopGain;
         public readonly double BrightnessBlend;
+        public readonly double DispersionCoeff;
         public int WriteIndex;
         public double PrevOut;
+        public double AllpassState;
 
-        public StringWaveguide(double frequency, double tauSeconds, double brightnessBlend, double[] excitation)
+        public StringWaveguide(
+            double frequency,
+            double tauSeconds,
+            double brightnessBlend,
+            double[] excitation,
+            double dispersionCoeff = 0.0)
         {
             double exactPeriod = Math.Clamp(SampleRate / frequency, 16.0, 2040.0);
             IntDelay = (int)Math.Floor(exactPeriod);
@@ -38,6 +45,7 @@ public sealed class AudioEngine : IDisposable
 
             LoopGain = Math.Exp(-1.0 / (frequency * tauSeconds));
             BrightnessBlend = brightnessBlend;
+            DispersionCoeff = dispersionCoeff;
 
             int copyLen = Math.Min(Buffer.Length, excitation.Length);
             Array.Copy(excitation, Buffer, copyLen);
@@ -52,6 +60,15 @@ public sealed class AudioEngine : IDisposable
             if (idxB < 0) idxB += len;
 
             double delayed = Buffer[idxA] * (1.0 - FracDelay) + Buffer[idxB] * FracDelay;
+
+            // Фазовый фильтр дисперсии имитирует жёсткость стальной рояльной струны (негармоничность обертонов)
+            if (DispersionCoeff > 0.0001)
+            {
+                double ap = DispersionCoeff * (delayed - AllpassState) + PrevOut;
+                AllpassState = ap;
+                delayed = delayed * 0.72 + ap * 0.28;
+            }
+
             double filtered = delayed * (1.0 - BrightnessBlend) + PrevOut * BrightnessBlend;
             PrevOut = filtered;
 
@@ -75,6 +92,7 @@ public sealed class AudioEngine : IDisposable
         public double PhaseDetuneDown;
         public double AgeSeconds;
         public double Velocity;
+        public double Pan; // -1.0 (лево) .. +1.0 (право)
         public InstrumentTimbre Timbre;
         public bool IsReleased;
         public double ReleaseAge;
@@ -89,7 +107,9 @@ public sealed class AudioEngine : IDisposable
         public bool IgnoreNoteOff;
         public double BodyFilterLow;
         public double BodyFilterMid;
+        public double BodyFilterHigh;
         public double HammerImpulse;
+        public double FeltBloomState;
     }
 
     private sealed class AudioBufferSlot
@@ -205,7 +225,7 @@ public sealed class AudioEngine : IDisposable
 
     public void NoteOn(
         int midiNote,
-        InstrumentTimbre timbre = InstrumentTimbre.GrandPiano,
+        InstrumentTimbre timbre = InstrumentTimbre.SteinwayGrand,
         double velocity = 0.85,
         int guitarStringIndex = -1)
     {
@@ -231,13 +251,17 @@ public sealed class AudioEngine : IDisposable
             return;
         }
 
-        // Для бас-гитары опускаем верхние ноты на октаву (если это не прямой удар по гитарной струне)
         int effectiveMidi = timbre == InstrumentTimbre.BassGuitar && guitarStringIndex < 0 && midiNote >= 48
             ? Math.Max(28, midiNote - 12)
             : midiNote;
 
         double freq = MusicTheory.MidiToFrequency(effectiveMidi);
         double pitchNorm = Math.Clamp((effectiveMidi - 28) / 56.0, 0.0, 1.0);
+
+        // Естественная стереопанорама клавиатуры (басы чуть левее, верхние клавиши правее)
+        double pan = timbre is InstrumentTimbre.SteinwayGrand or InstrumentTimbre.GrandPiano or InstrumentTimbre.UprightPiano
+            ? Math.Clamp((effectiveMidi - 60) / 48.0, -0.34, 0.34)
+            : 0.0;
 
         StringWaveguide[]? waveguides = null;
         bool ignoreNoteOff = false;
@@ -259,6 +283,26 @@ public sealed class AudioEngine : IDisposable
 
             waveguides = new[] { new StringWaveguide(freq, tau, blend, exc) };
             ignoreNoteOff = !isBass || guitarStringIndex >= 0;
+        }
+        else if (timbre == InstrumentTimbre.SteinwayGrand)
+        {
+            // Живой концертный рояль: 3 струны в хоре + дуплексный обертон + дисперсия стали
+            int periodLen = Math.Clamp((int)Math.Ceiling(SampleRate / freq) + 2, 18, 2048);
+            double tau = 5.4 - pitchNorm * 2.5;
+            double blend = 0.18 + pitchNorm * 0.14;
+            double dispersion = 0.05 + pitchNorm * 0.18;
+
+            var excL = BuildSteinwayHammerExcitation(periodLen, vel, 1);
+            var excC = BuildSteinwayHammerExcitation(periodLen, vel, 2);
+            var excR = BuildSteinwayHammerExcitation(periodLen, vel, 3);
+
+            waveguides = new[]
+            {
+                new StringWaveguide(freq * 0.99958, tau * 0.99, blend * 1.03, excL, dispersion),
+                new StringWaveguide(freq,           tau * 1.05, blend * 0.92, excC, dispersion * 0.9),
+                new StringWaveguide(freq * 1.00046, tau * 0.97, blend * 1.05, excR, dispersion * 1.1)
+            };
+            hammerImpulse = 0.32 * vel;
         }
         else if (timbre is InstrumentTimbre.GrandPiano or InstrumentTimbre.UprightPiano)
         {
@@ -303,8 +347,6 @@ public sealed class AudioEngine : IDisposable
             {
                 if (v.IsMetronome || v.IsDrum) continue;
 
-                // При повторном щипке той же самой струны глушим только её предыдущее колебание,
-                // оставляя остальные 5 струн свободно звучать в полифонии
                 if (guitarStringIndex >= 0 && v.GuitarStringIndex == guitarStringIndex && !v.IsReleased)
                 {
                     v.IgnoreNoteOff = false;
@@ -329,6 +371,7 @@ public sealed class AudioEngine : IDisposable
                 GuitarStringIndex = guitarStringIndex,
                 Frequency = freq,
                 Velocity = vel,
+                Pan = pan,
                 Timbre = timbre,
                 Strings = waveguides,
                 IgnoreNoteOff = ignoreNoteOff,
@@ -397,6 +440,42 @@ public sealed class AudioEngine : IDisposable
             double raw = white * 0.54 + (triangle * 2.0 - 1.0) * 0.46 + sineWeight;
             lp += smoothAlpha * (raw - lp);
             buf[i] = lp;
+        }
+
+        RemoveDcOffset(buf);
+        return buf;
+    }
+
+    private static double[] BuildSteinwayHammerExcitation(int length, double velocity, int stringIdx)
+    {
+        var buf = new double[length];
+        var rng = Random.Shared;
+
+        // Точка удара молоточка рояля ~1/7.5 длины струны (подавляет 7-й/8-й резкие обертоны)
+        int strikePoint = Math.Max(2, (int)(length / 7.5));
+        double lp1 = 0.0;
+        double lp2 = 0.0;
+        double feltAlpha = Math.Clamp(0.36 + velocity * 0.34, 0.32, 0.74);
+        double phaseOffset = stringIdx * 0.62;
+
+        for (int i = 0; i < length; i++)
+        {
+            double env = i < strikePoint
+                ? Math.Sin(Math.PI * 0.5 * i / strikePoint)
+                : Math.Exp(-(double)(i - strikePoint) / Math.Max(2.0, length * 0.42));
+
+            // Богатый спектр первого + второго + третьего обертонов с живой микро-турбулентностью войлока
+            double t = (double)i / length;
+            double harmonics = Math.Sin(2.0 * Math.PI * t + phaseOffset) * 0.62
+                             + Math.Sin(4.0 * Math.PI * t + phaseOffset * 1.4) * 0.30
+                             + Math.Sin(6.0 * Math.PI * t + phaseOffset * 2.1) * 0.14
+                             + (rng.NextDouble() * 2.0 - 1.0) * 0.28;
+
+            double raw = harmonics * env;
+            // Двухкаскадный фильтр войлока молоточка
+            lp1 += feltAlpha * (raw - lp1);
+            lp2 += (feltAlpha * 0.88) * (lp1 - lp2);
+            buf[i] = lp2;
         }
 
         RemoveDcOffset(buf);
@@ -590,13 +669,15 @@ public sealed class AudioEngine : IDisposable
         {
             for (int frame = 0; frame < BufferFrames; frame++)
             {
-                double mix = 0.0;
+                double mixL = 0.0;
+                double mixR = 0.0;
 
                 for (int i = _voices.Count - 1; i >= 0; i--)
                 {
                     var v = _voices[i];
-                    double sample = RenderVoiceSample(v, dt, twoPi);
-                    mix += sample;
+                    RenderVoiceSampleStereo(v, dt, twoPi, out double sL, out double sR);
+                    mixL += sL;
+                    mixR += sR;
 
                     if (!v.IsActive)
                     {
@@ -604,17 +685,17 @@ public sealed class AudioEngine : IDisposable
                     }
                 }
 
-                double shaped = Math.Tanh(mix * vol * 0.62);
-                short pcm = (short)Math.Clamp(shaped * 32767.0, short.MinValue, short.MaxValue);
+                double shapedL = Math.Tanh(mixL * vol * 0.62);
+                double shapedR = Math.Tanh(mixR * vol * 0.62);
 
                 int idx = frame * 2;
-                buffer[idx] = pcm;
-                buffer[idx + 1] = pcm;
+                buffer[idx] = (short)Math.Clamp(shapedL * 32767.0, short.MinValue, short.MaxValue);
+                buffer[idx + 1] = (short)Math.Clamp(shapedR * 32767.0, short.MinValue, short.MaxValue);
             }
         }
     }
 
-    private static double RenderVoiceSample(SynthVoice v, double dt, double twoPi)
+    private static void RenderVoiceSampleStereo(SynthVoice v, double dt, double twoPi, out double outL, out double outR)
     {
         v.AgeSeconds += dt;
 
@@ -625,16 +706,82 @@ public sealed class AudioEngine : IDisposable
             if (v.AgeSeconds > 0.06)
             {
                 v.IsActive = false;
-                return 0.0;
+                outL = outR = 0.0;
+                return;
             }
-            return Math.Sin(v.Phase) * env * v.Velocity;
+            double s = Math.Sin(v.Phase) * env * v.Velocity;
+            outL = outR = s;
+            return;
         }
 
         if (v.IsDrum)
         {
-            return RenderDrumSample(v, dt, twoPi);
+            double s = RenderDrumSample(v, dt, twoPi);
+            outL = outR = s;
+            return;
         }
 
+        // Живой концертный рояль (стерео-хор 3 струн + дечный резонанс + удар молоточка)
+        if (v.Timbre == InstrumentTimbre.SteinwayGrand && v.Strings != null)
+        {
+            double damperMul = 1.0;
+            double releaseEnv = 1.0;
+
+            if (v.IsReleased)
+            {
+                v.ReleaseAge += dt;
+                // Реалистичное прижатие войлочных демпферов
+                damperMul = 0.9958;
+                releaseEnv = Math.Exp(-v.ReleaseAge * 11.5);
+            }
+
+            double sLeftStr = v.Strings[0].Tick(damperMul);
+            double sCenterStr = v.Strings[1].Tick(damperMul);
+            double sRightStr = v.Strings[2].Tick(damperMul);
+
+            double monoSum = (sLeftStr + sCenterStr + sRightStr) * 0.577;
+
+            // 3-полосный резонанс деревянной деки рояля (~130 Гц, ~290 Гц, ~680 Гц)
+            v.BodyFilterLow += 0.019 * (monoSum - v.BodyFilterLow);
+            v.BodyFilterMid += 0.042 * (monoSum - v.BodyFilterMid);
+            v.BodyFilterHigh += 0.098 * (monoSum - v.BodyFilterHigh);
+
+            double soundboard = v.BodyFilterLow * 0.44
+                              + (v.BodyFilterMid - v.BodyFilterLow) * 0.30
+                              + (v.BodyFilterHigh - v.BodyFilterMid) * 0.18;
+
+            // Симпатический резонанс октавного обертона (дуплексная шкала рояля)
+            v.Phase += twoPi * (v.Frequency * 2.0018) * dt;
+            if (v.Phase > twoPi * 1024.0) v.Phase -= twoPi * 1024.0;
+            double duplexShimmer = Math.Sin(v.Phase) * 0.045 * Math.Exp(-v.AgeSeconds * 1.35) * v.Velocity;
+
+            // Акустический стук войлочного молоточка по струнам и раме
+            double hammerKnock = 0.0;
+            if (v.HammerImpulse > 0.0005 && v.AgeSeconds < 0.035)
+            {
+                double knockFreq = 115.0 + Math.Clamp(v.Frequency * 0.22, 0.0, 140.0);
+                hammerKnock = v.HammerImpulse * Math.Exp(-v.AgeSeconds * 145.0) * Math.Sin(twoPi * knockFreq * v.AgeSeconds);
+            }
+
+            double baseL = (sLeftStr * 0.48 + sCenterStr * 0.34 + sRightStr * 0.18) * 0.92 + soundboard + duplexShimmer + hammerKnock;
+            double baseR = (sRightStr * 0.48 + sCenterStr * 0.34 + sLeftStr * 0.18) * 0.92 + soundboard - duplexShimmer * 0.6 + hammerKnock;
+
+            double panL = Math.Clamp(1.0 - v.Pan, 0.55, 1.35);
+            double panR = Math.Clamp(1.0 + v.Pan, 0.55, 1.35);
+
+            outL = baseL * panL * releaseEnv * 1.62 * v.Velocity;
+            outR = baseR * panR * releaseEnv * 1.62 * v.Velocity;
+
+            if ((v.IsReleased && releaseEnv < 0.0006) ||
+                v.AgeSeconds > 8.0 ||
+                (v.AgeSeconds > 0.6 && Math.Abs(outL) + Math.Abs(outR) < 0.0006))
+            {
+                v.IsActive = false;
+            }
+            return;
+        }
+
+        // Волноводное моделирование остальных струнных и клавишных
         if (v.Strings != null)
         {
             double damperMul = 1.0;
@@ -691,9 +838,13 @@ public sealed class AudioEngine : IDisposable
                 v.IsActive = false;
             }
 
-            return output * v.Velocity;
+            double finalSample = output * v.Velocity;
+            outL = finalSample * Math.Clamp(1.0 - v.Pan, 0.6, 1.3);
+            outR = finalSample * Math.Clamp(1.0 + v.Pan, 0.6, 1.3);
+            return;
         }
 
+        // Синтезаторные и электромеханические тембры
         v.Phase += twoPi * v.Frequency * dt;
         if (v.Phase > twoPi * 1024.0) v.Phase -= twoPi * 1024.0;
 
@@ -785,7 +936,7 @@ public sealed class AudioEngine : IDisposable
             v.IsActive = false;
         }
 
-        return wave * envTotal * v.Velocity;
+        outL = outR = wave * envTotal * v.Velocity;
     }
 
     private static double RenderDrumSample(SynthVoice v, double dt, double twoPi)

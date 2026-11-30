@@ -6,16 +6,17 @@ namespace NotePath.Models;
 
 public enum InstrumentTimbre
 {
-    GrandPiano = 0,
-    UprightPiano = 1,
-    ElectricPiano = 2,
-    AcousticGuitar = 3,
-    NylonGuitar = 4,
-    CleanElectricGuitar = 5,
-    BassGuitar = 6,
-    DrumKit = 7,
-    WarmSynthPad = 8,
-    HammondOrgan = 9
+    SteinwayGrand = 0,
+    GrandPiano = 1,
+    UprightPiano = 2,
+    ElectricPiano = 3,
+    AcousticGuitar = 4,
+    NylonGuitar = 5,
+    CleanElectricGuitar = 6,
+    BassGuitar = 7,
+    DrumKit = 8,
+    WarmSynthPad = 9,
+    HammondOrgan = 10
 }
 
 public enum LessonTrack
@@ -63,7 +64,7 @@ public sealed class LessonExercise
 
     public int[] TargetMidiNotes { get; init; } = Array.Empty<int>();
     public bool PlayAsChord { get; init; }
-    public InstrumentTimbre AudioTimbre { get; init; } = InstrumentTimbre.GrandPiano;
+    public InstrumentTimbre AudioTimbre { get; init; } = InstrumentTimbre.SteinwayGrand;
 
     public GuitarPosition[] TargetGuitarPositions { get; init; } = Array.Empty<GuitarPosition>();
 }
@@ -79,7 +80,7 @@ public sealed class LessonDefinition
     public string TheoryMarkdown { get; init; } = string.Empty;
     public int[] DemoMidiNotes { get; init; } = Array.Empty<int>();
     public bool DemoAsChord { get; init; }
-    public InstrumentTimbre DemoTimbre { get; init; } = InstrumentTimbre.GrandPiano;
+    public InstrumentTimbre DemoTimbre { get; init; } = InstrumentTimbre.SteinwayGrand;
     public GuitarPosition[] DemoGuitarShape { get; init; } = Array.Empty<GuitarPosition>();
     public List<LessonExercise> Exercises { get; init; } = new();
 }
@@ -112,7 +113,8 @@ public static class MusicTheory
 
     public static readonly (InstrumentTimbre Timbre, string DisplayName)[] AllTimbres =
     {
-        (InstrumentTimbre.GrandPiano, "Концертный рояль"),
+        (InstrumentTimbre.SteinwayGrand, "Живой концертный рояль"),
+        (InstrumentTimbre.GrandPiano, "Студийный рояль"),
         (InstrumentTimbre.UprightPiano, "Кабинетное пианино"),
         (InstrumentTimbre.ElectricPiano, "Электропиано (Rhodes)"),
         (InstrumentTimbre.AcousticGuitar, "Акустическая гитара (сталь)"),
