@@ -23,11 +23,9 @@ public partial class MainWindow : Window
     private readonly HashSet<Key> _heldKeys = new();
     private readonly Dictionary<Key, int> _keyToOffset = new()
     {
-        // Нижняя октава (Z..M)
         [Key.Z] = 0, [Key.S] = 1, [Key.X] = 2, [Key.D] = 3, [Key.C] = 4,
         [Key.V] = 5, [Key.G] = 6, [Key.B] = 7, [Key.H] = 8, [Key.N] = 9,
         [Key.J] = 10, [Key.M] = 11,
-        // Верхняя октава (Q..P)
         [Key.Q] = 12, [Key.D2] = 13, [Key.W] = 14, [Key.D3] = 15, [Key.E] = 16,
         [Key.R] = 17, [Key.D5] = 18, [Key.T] = 19, [Key.D6] = 20, [Key.Y] = 21,
         [Key.D7] = 22, [Key.U] = 23, [Key.I] = 24
@@ -37,9 +35,9 @@ public partial class MainWindow : Window
     private int _bpm = 96;
     private int _metronomeBeat;
     private bool _metronomeRunning;
+    private double _currentUiScale = 1.0;
     private CancellationTokenSource? _playbackCts;
 
-    // Состояние активного урока
     private LessonDefinition? _currentLesson;
     private int _currentExerciseIndex;
     private int _mistakesInLesson;
@@ -55,6 +53,7 @@ public partial class MainWindow : Window
         SliderVolume.Value = _settings.MasterVolume;
 
         SourceInitialized += OnWindowSourceInitialized;
+        LocationChanged += OnWindowLocationChanged;
         Closing += OnWindowClosing;
         PreviewKeyDown += OnWindowKeyDown;
         PreviewKeyUp += OnWindowKeyUp;
@@ -71,12 +70,30 @@ public partial class MainWindow : Window
     private void OnWindowSourceInitialized(object? sender, EventArgs e)
     {
         WindowPlacementHelper.RestorePhysicalPlacement(this, _settings);
+        ApplyResolutionScaleIfNeeded();
+    }
+
+    private void OnWindowLocationChanged(object? sender, EventArgs e)
+    {
+        ApplyResolutionScaleIfNeeded();
+    }
+
+    private void ApplyResolutionScaleIfNeeded()
+    {
+        double targetScale = WindowPlacementHelper.GetResolutionTextScale(this);
+        if (Math.Abs(targetScale - _currentUiScale) < 0.001) return;
+
+        _currentUiScale = targetScale;
+        RootScaleTransform.ScaleX = targetScale;
+        RootScaleTransform.ScaleY = targetScale;
+        MainWindowChrome.CaptionHeight = 44.0 * targetScale;
     }
 
     private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         _metronomeTimer.Stop();
         _metronomeTimer.Tick -= OnMetronomeTick;
+        LocationChanged -= OnWindowLocationChanged;
         _playbackCts?.Cancel();
         _playbackCts?.Dispose();
 
@@ -99,7 +116,18 @@ public partial class MainWindow : Window
     // =========================================================================
     private void InitializeInstruments()
     {
-        ComboPianoTimbre.SelectedIndex = (int)_settings.PreferredTimbre;
+        foreach (var item in MusicTheory.AllTimbres)
+        {
+            ComboPianoTimbre.Items.Add(item.DisplayName);
+            ComboGuitarTimbre.Items.Add(item.DisplayName);
+        }
+
+        int pianoIdx = Array.FindIndex(MusicTheory.AllTimbres, t => t.Timbre == _settings.PreferredTimbre);
+        ComboPianoTimbre.SelectedIndex = pianoIdx >= 0 ? pianoIdx : 0;
+
+        int guitarIdx = Array.FindIndex(MusicTheory.AllTimbres, t => t.Timbre == _settings.PreferredGuitarTimbre);
+        ComboGuitarTimbre.SelectedIndex = guitarIdx >= 0 ? guitarIdx : 3;
+
         FreePiano.ShowNoteLabels = _settings.ShowNoteLabels;
         FreePiano.ShowKeyboardHints = _settings.ShowKeyboardHints;
         FreePiano.SetOctaveRange(_settings.PianoBaseOctave, 3);
@@ -136,6 +164,22 @@ public partial class MainWindow : Window
         ComboGuitarChords.SelectedIndex = 0;
     }
 
+    private InstrumentTimbre GetSelectedPianoTimbre()
+    {
+        int idx = ComboPianoTimbre.SelectedIndex;
+        return idx >= 0 && idx < MusicTheory.AllTimbres.Length
+            ? MusicTheory.AllTimbres[idx].Timbre
+            : InstrumentTimbre.GrandPiano;
+    }
+
+    private InstrumentTimbre GetSelectedGuitarTimbre()
+    {
+        int idx = ComboGuitarTimbre.SelectedIndex;
+        return idx >= 0 && idx < MusicTheory.AllTimbres.Length
+            ? MusicTheory.AllTimbres[idx].Timbre
+            : InstrumentTimbre.AcousticGuitar;
+    }
+
     private void InitializeCourseFilters()
     {
         ComboModuleFilter.Items.Add("Все модули (120 уроков)");
@@ -170,7 +214,7 @@ public partial class MainWindow : Window
     }
 
     // =========================================================================
-    // КУРС (120 УРОКОВ В СТИЛЕ DUOLINGO)
+    // КУРС (120 УРОКОВ)
     // =========================================================================
     private void RefreshCourseView()
     {
@@ -261,7 +305,7 @@ public partial class MainWindow : Window
                 ? Color.FromRgb(16, 185, 129)
                 : Color.FromRgb(42, 48, 66);
 
-        var content = new StackPanel { Width = 205 };
+        var content = new StackPanel { Width = 215 };
 
         var topRow = new Grid();
         topRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -275,7 +319,6 @@ public partial class MainWindow : Window
             Foreground = new SolidColorBrush(isNext ? accent : Color.FromRgb(148, 163, 184))
         });
 
-        // Векторный статус (галочка / замок / стрелка)
         var statusIcon = new Path
         {
             Width = 13,
@@ -419,7 +462,7 @@ public partial class MainWindow : Window
                 TxtExerciseTypeBadge.Text = "ПРАКТИКА НА ПИАНИНО (АККОРД)";
                 PanelExercisePiano.Visibility = Visibility.Visible;
                 LessonPiano.SetTargetNotes(ex.TargetMidiNotes);
-                TxtPianoExerciseStatus.Text = "Нажмите все ноты аккорда (можно по очереди или одновременно) и нажмите «Проверить».";
+                TxtPianoExerciseStatus.Text = "Нажмите все ноты аккорда (по очереди или одновременно) и нажмите «Проверить».";
                 break;
 
             case ExerciseType.GuitarFretboard:
@@ -529,7 +572,7 @@ public partial class MainWindow : Window
     // =========================================================================
     private void OnFreePianoNotePressed(int midi)
     {
-        var timbre = (InstrumentTimbre)Math.Clamp(ComboPianoTimbre.SelectedIndex, 0, 2);
+        var timbre = GetSelectedPianoTimbre();
         _audio.NoteOn(midi, timbre);
         TxtPianoLiveInfo.Text = $"Нота: {MusicTheory.MidiToName(midi)} ({MusicTheory.MidiToRuName(midi)}) — {MusicTheory.MidiToFrequency(midi):F1} Гц";
     }
@@ -538,7 +581,7 @@ public partial class MainWindow : Window
 
     private void OnLessonPianoNotePressed(int midi)
     {
-        _audio.NoteOn(midi, InstrumentTimbre.GrandPiano);
+        _audio.NoteOn(midi, GetSelectedPianoTimbre());
         if (_exerciseLocked || _currentLesson == null) return;
 
         var ex = _currentLesson.Exercises[_currentExerciseIndex];
@@ -561,13 +604,13 @@ public partial class MainWindow : Window
     private void OnFreeGuitarClicked(GuitarPosition pos)
     {
         int midi = pos.MidiNote;
-        _audio.NoteOn(midi, InstrumentTimbre.AcousticGuitar, 0.85);
+        _audio.NoteOn(midi, GetSelectedGuitarTimbre(), 0.85);
         TxtGuitarLiveInfo.Text = $"Струна {6 - pos.StringIndex}, лад {pos.Fret} — нота {MusicTheory.MidiToName(midi)} ({MusicTheory.MidiToRuName(midi)})";
     }
 
     private void OnLessonGuitarClicked(GuitarPosition pos)
     {
-        _audio.NoteOn(pos.MidiNote, InstrumentTimbre.AcousticGuitar, 0.85);
+        _audio.NoteOn(pos.MidiNote, GetSelectedGuitarTimbre(), 0.85);
         if (_currentLesson == null) return;
         var ex = _currentLesson.Exercises[_currentExerciseIndex];
         TxtGuitarExerciseStatus.Text = $"Выбрано точек: {LessonGuitar.SelectedPositions.Count} из {ex.TargetGuitarPositions.Length}";
@@ -612,7 +655,7 @@ public partial class MainWindow : Window
         var freeMap = new Dictionary<int, string>();
         var lessonMap = new Dictionary<int, string>();
         int freeBase = (_settings.PianoBaseOctave + 1) * 12;
-        int lessonBase = 48; // C3
+        int lessonBase = 48;
 
         foreach (var kv in _keyToOffset)
         {
@@ -669,12 +712,14 @@ public partial class MainWindow : Window
 
     private void OnBpmDownClick(object sender, RoutedEventArgs e) { _bpm = Math.Max(40, _bpm - 8); UpdateMetronomeInterval(); }
     private void OnBpmUpClick(object sender, RoutedEventArgs e) { _bpm = Math.Min(220, _bpm + 8); UpdateMetronomeInterval(); }
+
     private void OnVolumeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_settings == null) return;
         _audio.MasterVolume = e.NewValue;
         _settings.MasterVolume = e.NewValue;
     }
+
     private void OnTabCourseClick(object sender, RoutedEventArgs e) => SwitchTab(0);
     private void OnTabPianoClick(object sender, RoutedEventArgs e) => SwitchTab(1);
     private void OnTabGuitarClick(object sender, RoutedEventArgs e) => SwitchTab(2);
@@ -725,7 +770,13 @@ public partial class MainWindow : Window
     private void OnPianoTimbreChanged(object sender, SelectionChangedEventArgs e)
     {
         if (ComboPianoTimbre.SelectedIndex >= 0)
-            _settings.PreferredTimbre = (InstrumentTimbre)ComboPianoTimbre.SelectedIndex;
+            _settings.PreferredTimbre = GetSelectedPianoTimbre();
+    }
+
+    private void OnGuitarTimbreChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ComboGuitarTimbre.SelectedIndex >= 0)
+            _settings.PreferredGuitarTimbre = GetSelectedGuitarTimbre();
     }
 
     private void OnOctaveDownClick(object sender, RoutedEventArgs e)
@@ -785,7 +836,7 @@ public partial class MainWindow : Window
         if (idx < 0 || idx >= MusicTheory.GuitarChordPresets.Count) return;
 
         var chord = MusicTheory.GuitarChordPresets[idx];
-        PlayAudioSafe(chord.MidiNotes, asChord: true, InstrumentTimbre.AcousticGuitar);
+        PlayAudioSafe(chord.MidiNotes, asChord: true, GetSelectedGuitarTimbre());
     }
 
     private void OnClearGuitarBoardClick(object sender, RoutedEventArgs e)

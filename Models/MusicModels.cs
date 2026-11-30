@@ -7,8 +7,13 @@ namespace NotePath.Models;
 public enum InstrumentTimbre
 {
     GrandPiano = 0,
-    ElectricPiano = 1,
-    AcousticGuitar = 2
+    UprightPiano = 1,
+    ElectricPiano = 2,
+    AcousticGuitar = 3,
+    NylonGuitar = 4,
+    CleanElectricGuitar = 5,
+    WarmSynthPad = 6,
+    HammondOrgan = 7
 }
 
 public enum LessonTrack
@@ -51,16 +56,13 @@ public sealed class LessonExercise
     public string Hint { get; init; } = string.Empty;
     public string Explanation { get; init; } = string.Empty;
 
-    // Для Quiz и EarRecognize
     public string[] Options { get; init; } = Array.Empty<string>();
     public int CorrectOptionIndex { get; init; }
 
-    // Для проигрывания аудио-примера (EarRecognize) или целевых нот (PlayPianoNotes / PlayPianoChord)
     public int[] TargetMidiNotes { get; init; } = Array.Empty<int>();
     public bool PlayAsChord { get; init; }
     public InstrumentTimbre AudioTimbre { get; init; } = InstrumentTimbre.GrandPiano;
 
-    // Для GuitarFretboard (ожидаемые точки на грифе)
     public GuitarPosition[] TargetGuitarPositions { get; init; } = Array.Empty<GuitarPosition>();
 }
 
@@ -105,6 +107,18 @@ public static class MusicTheory
 
     public static readonly string[] NoteNamesRu =
         { "До", "До#", "Ре", "Ре#", "Ми", "Фа", "Фа#", "Соль", "Соль#", "Ля", "Ля#", "Си" };
+
+    public static readonly (InstrumentTimbre Timbre, string DisplayName)[] AllTimbres =
+    {
+        (InstrumentTimbre.GrandPiano, "Концертный рояль"),
+        (InstrumentTimbre.UprightPiano, "Кабинетное пианино"),
+        (InstrumentTimbre.ElectricPiano, "Электропиано (Rhodes)"),
+        (InstrumentTimbre.AcousticGuitar, "Акустическая гитара (сталь)"),
+        (InstrumentTimbre.NylonGuitar, "Классическая гитара (нейлон)"),
+        (InstrumentTimbre.CleanElectricGuitar, "Электрогитара Clean"),
+        (InstrumentTimbre.WarmSynthPad, "Аналоговый синт-пэд"),
+        (InstrumentTimbre.HammondOrgan, "Электроорган (Tonewheel)")
+    };
 
     /// <summary>Стандартный строй гитары: 6-я (E2=40), 5-я (A2=45), 4-я (D3=50), 3-я (G3=55), 2-я (B3=59), 1-я (E4=64).</summary>
     public static readonly int[] GuitarOpenStrings = { 40, 45, 50, 55, 59, 64 };

@@ -14,11 +14,12 @@ public sealed class AppSettings
     public bool HasWindowPlacement { get; set; }
     public int WindowLeftPx { get; set; }
     public int WindowTopPx { get; set; }
-    public int WindowWidthPx { get; set; } = 1040;
-    public int WindowHeightPx { get; set; } = 740;
+    public int WindowWidthPx { get; set; } = 1280;
+    public int WindowHeightPx { get; set; } = 780;
     public int LastActiveTab { get; set; }
     public double MasterVolume { get; set; } = 0.72;
     public InstrumentTimbre PreferredTimbre { get; set; } = InstrumentTimbre.GrandPiano;
+    public InstrumentTimbre PreferredGuitarTimbre { get; set; } = InstrumentTimbre.AcousticGuitar;
     public bool ShowNoteLabels { get; set; } = true;
     public bool ShowKeyboardHints { get; set; } = true;
     public int PianoBaseOctave { get; set; } = 3;
@@ -92,7 +93,6 @@ public static class SettingsService
         }
         catch
         {
-            // Не роняем приложение при временной блокировке диска
         }
     }
 
@@ -129,16 +129,43 @@ public static class WindowPlacementHelper
 {
     private const uint MONITOR_DEFAULTTONULL = 0;
     private const uint MONITOR_DEFAULTTOPRIMARY = 1;
+    private const uint MONITOR_DEFAULTTONEAREST = 2;
     private const uint SWP_NOZORDER = 0x0004;
     private const uint SWP_NOACTIVATE = 0x0010;
+
+    /// <summary>
+    /// Возвращает коэффициент масштаба интерфейса:
+    /// Full HD (1920x1080 и ниже) = 1.0 (без изменений),
+    /// 2K / QHD (от 2300x1300) = 1.18,
+    /// 4K UHD (от 3400x1900) = 1.28.
+    /// </summary>
+    public static double GetResolutionTextScale(Window window)
+    {
+        IntPtr hwnd = new WindowInteropHelper(window).Handle;
+        IntPtr hMon = hwnd != IntPtr.Zero
+            ? MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST)
+            : MonitorFromPoint(new POINT { X = 0, Y = 0 }, MONITOR_DEFAULTTOPRIMARY);
+
+        var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (hMon != IntPtr.Zero && GetMonitorInfo(hMon, ref mi))
+        {
+            int physW = mi.rcMonitor.Right - mi.rcMonitor.Left;
+            int physH = mi.rcMonitor.Bottom - mi.rcMonitor.Top;
+
+            if (physW >= 3400 || physH >= 1900) return 1.28;
+            if (physW >= 2300 || physH >= 1300) return 1.18;
+        }
+
+        return 1.0;
+    }
 
     public static void RestorePhysicalPlacement(Window window, AppSettings settings)
     {
         IntPtr hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd == IntPtr.Zero) return;
 
-        int width = Math.Clamp(settings.WindowWidthPx, 860, 2400);
-        int height = Math.Clamp(settings.WindowHeightPx, 600, 1600);
+        int width = Math.Clamp(settings.WindowWidthPx, 960, 3200);
+        int height = Math.Clamp(settings.WindowHeightPx, 620, 2000);
 
         if (settings.HasWindowPlacement)
         {
@@ -169,7 +196,7 @@ public static class WindowPlacementHelper
             }
         }
 
-        // Монитор не найден или первый запуск — центрируем на основном мониторе в пределах рабочей области
+        // Первый запуск или отключённый монитор — широкое центрированное окно в рабочей области
         IntPtr primary = MonitorFromPoint(new POINT { X = 0, Y = 0 }, MONITOR_DEFAULTTOPRIMARY);
         var pmi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
         if (primary != IntPtr.Zero && GetMonitorInfo(primary, ref pmi))
@@ -177,8 +204,13 @@ public static class WindowPlacementHelper
             var work = pmi.rcWork;
             int maxW = work.Right - work.Left;
             int maxH = work.Bottom - work.Top;
-            width = Math.Min(width, maxW - 40);
-            height = Math.Min(height, maxH - 40);
+
+            double scale = GetResolutionTextScale(window);
+            int targetW = (int)Math.Round(1280 * scale);
+            int targetH = (int)Math.Round(780 * scale);
+
+            width = Math.Min(targetW, maxW - 40);
+            height = Math.Min(targetH, maxH - 40);
 
             int left = work.Left + (maxW - width) / 2;
             int top = work.Top + (maxH - height) / 2;
@@ -235,6 +267,9 @@ public static class WindowPlacementHelper
 
     [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
 
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
