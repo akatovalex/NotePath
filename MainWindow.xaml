@@ -265,19 +265,21 @@
                         <Grid>
                             <WrapPanel VerticalAlignment="Center">
                                 <TextBlock Text="Тембр:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                                <ComboBox x:Name="ComboPianoTimbre" Width="215" Margin="0,0,12,0" SelectionChanged="OnPianoTimbreChanged"/>
+                                <ComboBox x:Name="ComboPianoTimbre" Width="205" Margin="0,0,10,0" SelectionChanged="OnPianoTimbreChanged"/>
 
                                 <TextBlock Text="Октава:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                                <Button Content="-" Style="{StaticResource DarkButton}" Padding="9,4" Click="OnOctaveDownClick" Margin="0,0,4,0"/>
+                                <Button Content="-" Style="{StaticResource DarkButton}" Padding="8,4" Click="OnOctaveDownClick" Margin="0,0,4,0"/>
                                 <TextBlock x:Name="TxtOctaveLabel" Text="C3–C6" VerticalAlignment="Center" FontWeight="SemiBold" Margin="4,0"/>
-                                <Button Content="+" Style="{StaticResource DarkButton}" Padding="9,4" Click="OnOctaveUpClick" Margin="4,0,12,0"/>
+                                <Button Content="+" Style="{StaticResource DarkButton}" Padding="8,4" Click="OnOctaveUpClick" Margin="4,0,10,0"/>
 
                                 <TextBlock Text="Гамма:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                                <ComboBox x:Name="ComboPianoScaleRoot" Width="62" Margin="0,0,6,0" SelectionChanged="OnPianoScaleChanged"/>
-                                <ComboBox x:Name="ComboPianoScaleType" Width="175" Margin="0,0,12,0" SelectionChanged="OnPianoScaleChanged"/>
+                                <ComboBox x:Name="ComboPianoScaleRoot" Width="60" Margin="0,0,6,0" SelectionChanged="OnPianoScaleChanged"/>
+                                <ComboBox x:Name="ComboPianoScaleType" Width="165" Margin="0,0,10,0" SelectionChanged="OnPianoScaleChanged"/>
 
-                                <TextBlock Text="Режим / Песня:" VerticalAlignment="Center" Foreground="#A5B4FC" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                <ComboBox x:Name="ComboPianoSong" Width="225" SelectionChanged="OnPianoSongChanged"/>
+                                <TextBlock Text="Песня:" VerticalAlignment="Center" Foreground="#A5B4FC" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="ComboPianoSong" Width="195" Margin="0,0,6,0" SelectionChanged="OnPianoSongChanged"/>
+                                <Button Content="Загрузить (.json)" Style="{StaticResource DarkButton}" Padding="9,5"
+                                        ToolTip="Импортировать свою песню из внешнего JSON-файла" Click="OnLoadCustomSongClick"/>
                             </WrapPanel>
                         </Grid>
                     </Border>
@@ -343,15 +345,17 @@
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="Звук:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                                <ComboBox x:Name="ComboGuitarTimbre" Width="195" Margin="0,0,10,0" SelectionChanged="OnGuitarTimbreChanged"/>
+                                <ComboBox x:Name="ComboGuitarTimbre" Width="185" Margin="0,0,10,0" SelectionChanged="OnGuitarTimbreChanged"/>
 
                                 <TextBlock Text="Лады:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,5,0"/>
                                 <Button Content="-" Style="{StaticResource DarkButton}" Padding="8,4" ToolTip="Сдвинуть позицию на лад ниже (- или Num -)" Click="OnBaseFretDownClick" Margin="0,0,4,0"/>
                                 <TextBlock x:Name="TxtBaseFretLabel" Text="1–7" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="3,0"/>
                                 <Button Content="+" Style="{StaticResource DarkButton}" Padding="8,4" ToolTip="Сдвинуть позицию на лад выше (+ или Num +)" Click="OnBaseFretUpClick" Margin="3,0,10,0"/>
 
-                                <TextBlock Text="Режим / Песня:" VerticalAlignment="Center" Foreground="#A5B4FC" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                <ComboBox x:Name="ComboGuitarSong" Width="215" Margin="0,0,10,0" SelectionChanged="OnGuitarSongChanged"/>
+                                <TextBlock Text="Песня:" VerticalAlignment="Center" Foreground="#A5B4FC" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="ComboGuitarSong" Width="195" Margin="0,0,6,0" SelectionChanged="OnGuitarSongChanged"/>
+                                <Button Content="Загрузить (.json)" Style="{StaticResource DarkButton}" Padding="9,4" Margin="0,0,8,0"
+                                        ToolTip="Импортировать свою песню из внешнего JSON-файла" Click="OnLoadCustomSongClick"/>
 
                                 <Button x:Name="BtnManualChordMode" Content="Ручное зажатие" Style="{StaticResource DarkButton}"
                                         Padding="9,4" Click="OnActivateManualChordModeClick" Margin="0,0,8,0"/>

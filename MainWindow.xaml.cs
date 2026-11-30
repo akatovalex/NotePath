@@ -96,6 +96,7 @@ public partial class MainWindow : Window
     private int _guitarBaseFret;
 
     // Состояние QTE-режима обучения песням
+    private readonly List<SongDefinition> _availableSongs = new();
     private SongDefinition? _activeSong;
     private int _songStepIndex;
     private int _songCorrectHits;
@@ -279,51 +280,99 @@ public partial class MainWindow : Window
         }
         ComboPianoScaleType.SelectedIndex = 0;
 
-        // Заполнение выпадающих списков песен для пианино и гитары
-        ComboPianoSong.Items.Add("Свободная игра");
-        ComboGuitarSong.Items.Add("Свободная игра");
-        foreach (var song in MusicTheory.SongLibrary)
-        {
-            ComboPianoSong.Items.Add(song.Title);
-            ComboGuitarSong.Items.Add(song.Title);
-        }
-        _syncingSongCombos = true;
-        ComboPianoSong.SelectedIndex = 0;
-        ComboGuitarSong.SelectedIndex = 0;
-        _syncingSongCombos = false;
-
+        ReloadSongDropdowns();
         BuildGuitarChordButtonRows();
     }
 
     // =========================================================================
     // QTE-РЕЖИМ ОБУЧЕНИЯ ПЕСНЯМ (ПИАНИНО И ГИТАРА)
     // =========================================================================
+    private void ReloadSongDropdowns(string? selectSongId = null)
+    {
+        _availableSongs.Clear();
+        _availableSongs.AddRange(SongLoaderService.LoadAllAvailableSongs());
+
+        _syncingSongCombos = true;
+        ComboPianoSong.Items.Clear();
+        ComboGuitarSong.Items.Clear();
+
+        ComboPianoSong.Items.Add("Свободная игра");
+        ComboGuitarSong.Items.Add("Свободная игра");
+
+        int selectedComboIndex = 0;
+        for (int i = 0; i < _availableSongs.Count; i++)
+        {
+            var s = _availableSongs[i];
+            string label = s.IsCustom ? $"{s.Title} [JSON]" : s.Title;
+            ComboPianoSong.Items.Add(label);
+            ComboGuitarSong.Items.Add(label);
+
+            if (selectSongId != null && string.Equals(s.Id, selectSongId, StringComparison.OrdinalIgnoreCase))
+            {
+                selectedComboIndex = i + 1;
+            }
+        }
+
+        ComboPianoSong.SelectedIndex = selectedComboIndex;
+        ComboGuitarSong.SelectedIndex = selectedComboIndex;
+        _syncingSongCombos = false;
+
+        if (selectedComboIndex > 0)
+        {
+            StartSong(_availableSongs[selectedComboIndex - 1]);
+        }
+    }
+
+    private void OnLoadCustomSongClick(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Выберите файл песни NotePath (.json)",
+            Filter = "Файлы песен NotePath (*.json)|*.json|Все файлы (*.*)|*.*",
+            CheckFileExists = true
+        };
+
+        if (dlg.ShowDialog(this) != true) return;
+
+        if (!SongLoaderService.ImportSongFile(dlg.FileName, out var importedSong, out string err) || importedSong == null)
+        {
+            MessageBox.Show(
+                $"Не удалось загрузить файл песни:\n\n{err}",
+                "NotePath — Ошибка формата песни",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        ReloadSongDropdowns(selectSongId: importedSong.Id);
+    }
+
     private void OnPianoSongChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_syncingSongCombos) return;
-        SelectSongByComboIndex(ComboPianoSong.SelectedIndex, switchedFromPiano: true);
+        SelectSongByComboIndex(ComboPianoSong.SelectedIndex);
     }
 
     private void OnGuitarSongChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_syncingSongCombos) return;
-        SelectSongByComboIndex(ComboGuitarSong.SelectedIndex, switchedFromPiano: false);
+        SelectSongByComboIndex(ComboGuitarSong.SelectedIndex);
     }
 
-    private void SelectSongByComboIndex(int index, bool switchedFromPiano)
+    private void SelectSongByComboIndex(int index)
     {
         _syncingSongCombos = true;
         ComboPianoSong.SelectedIndex = index;
         ComboGuitarSong.SelectedIndex = index;
         _syncingSongCombos = false;
 
-        if (index <= 0 || index - 1 >= MusicTheory.SongLibrary.Count)
+        if (index <= 0 || index - 1 >= _availableSongs.Count)
         {
             StopSongMode();
             return;
         }
 
-        StartSong(MusicTheory.SongLibrary[index - 1]);
+        StartSong(_availableSongs[index - 1]);
     }
 
     private void StartSong(SongDefinition song)
@@ -335,7 +384,6 @@ public partial class MainWindow : Window
         _songMistakes = 0;
         _songCompleted = false;
 
-        // Для гитары автоматически выставляем удобную позицию ладов песни
         _guitarBaseFret = Math.Clamp(song.RecommendedGuitarBaseFret, 0, 5);
         FreeGuitar.BaseFret = _guitarBaseFret;
         TxtBaseFretLabel.Text = $"{_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
@@ -393,12 +441,15 @@ public partial class MainWindow : Window
         foreach (var step in _activeSong.Steps)
         {
             string noteLabel = MusicTheory.MidiToName(step.MidiNote, includeOctave: true);
+            bool hasPause = step.PauseAfterMs >= 180;
+
             pianoItems.Add(new SongQteTrackControl.QteVisualItem
             {
                 MidiNote = step.MidiNote,
                 NoteLabel = noteLabel,
                 Lyric = step.Lyric,
-                KeyHint = GetPianoKeyHintForMidi(step.MidiNote)
+                KeyHint = GetPianoKeyHintForMidi(step.MidiNote),
+                HasPauseAfter = hasPause
             });
 
             guitarItems.Add(new SongQteTrackControl.QteVisualItem
@@ -406,7 +457,8 @@ public partial class MainWindow : Window
                 MidiNote = step.MidiNote,
                 NoteLabel = noteLabel,
                 Lyric = step.Lyric,
-                KeyHint = GetGuitarKeyHintForPosition(step.GuitarPos)
+                KeyHint = GetGuitarKeyHintForPosition(step.GuitarPos),
+                HasPauseAfter = hasPause
             });
         }
 
@@ -559,9 +611,31 @@ public partial class MainWindow : Window
     private void OnPlaySongDemoClick(object sender, RoutedEventArgs e)
     {
         if (_activeSong == null) return;
-        var notes = _activeSong.Steps.Select(s => s.MidiNote).ToArray();
-        var timbre = _activeTab == 2 ? GetSelectedGuitarTimbre() : GetSelectedPianoTimbre();
-        PlayAudioSafe(notes, asChord: false, timbre);
+
+        bool isGuitar = _activeTab == 2;
+        var timbre = isGuitar ? GetSelectedGuitarTimbre() : GetSelectedPianoTimbre();
+
+        _playbackCts?.Cancel();
+        _playbackCts?.Dispose();
+        _playbackCts = new CancellationTokenSource();
+
+        var song = _activeSong;
+        _ = _audio.PlaySongAsync(
+            song,
+            timbre,
+            useGuitarStrings: isGuitar,
+            onStepStarted: idx => Dispatcher.BeginInvoke(() =>
+            {
+                if (idx >= 0 && idx < song.Steps.Count)
+                {
+                    var st = song.Steps[idx];
+                    GlobalTrebleStaff.SetNotes(
+                        new[] { st.MidiNote },
+                        $"Прослушивание [{idx + 1}/{song.Steps.Count}]: {st.Lyric} — {MusicTheory.MidiToName(st.MidiNote)}");
+                    if (isGuitar) FreeGuitar.FlashString(st.GuitarPos.StringIndex);
+                }
+            }),
+            ct: _playbackCts.Token);
     }
 
     private void OnRestartSongClick(object sender, RoutedEventArgs e)
@@ -784,7 +858,6 @@ public partial class MainWindow : Window
 
         if (_activeSong != null)
         {
-            // В режиме песни при зажатии клавиши лада берётся её лад, иначе открытая струна (0)
             fret = _heldFretOffsets[stringIndex].Count > 0
                 ? Math.Min(12, _guitarBaseFret + _heldFretOffsets[stringIndex].Max() + 1)
                 : 0;

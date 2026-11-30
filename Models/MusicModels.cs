@@ -57,12 +57,22 @@ public sealed class SongNoteStep
     public int MidiNote { get; init; }
     public string Lyric { get; init; } = string.Empty;
     public GuitarPosition GuitarPos { get; init; }
+    public int DurationMs { get; init; } = 300;
+    public int PauseAfterMs { get; init; } = 50;
 
-    public SongNoteStep(int midiNote, string lyric, int guitarStringIndex, int guitarFret)
+    public SongNoteStep(
+        int midiNote,
+        string lyric,
+        int guitarStringIndex,
+        int guitarFret,
+        int durationMs = 280,
+        int pauseAfterMs = 50)
     {
         MidiNote = midiNote;
         Lyric = lyric;
         GuitarPos = new GuitarPosition(guitarStringIndex, guitarFret);
+        DurationMs = Math.Clamp(durationMs, 60, 5000);
+        PauseAfterMs = Math.Clamp(pauseAfterMs, 0, 5000);
     }
 }
 
@@ -72,6 +82,7 @@ public sealed class SongDefinition
     public string Title { get; init; } = string.Empty;
     public string Subtitle { get; init; } = string.Empty;
     public int RecommendedGuitarBaseFret { get; init; }
+    public bool IsCustom { get; init; }
     public List<SongNoteStep> Steps { get; init; } = new();
 }
 
@@ -171,94 +182,239 @@ public static class MusicTheory
         { "M",  "N",  "B",  "V",  "C",  "X",  "Z" }  // 1-я (E4)
     };
 
-    public static readonly List<SongDefinition> SongLibrary = new()
+    public static readonly List<SongDefinition> BuiltInSongs = new()
     {
         new SongDefinition
         {
             Id = "grasshopper",
             Title = "В траве сидел кузнечик",
             Subtitle = "В. Шаинский • Ля минор (60 нот)",
-            RecommendedGuitarBaseFret = 1, // Лады 2–8: E4=(2-я, 5 лад), G#4=(1-я, 4), A4=(1-я, 5), B4=(1-я, 7), C5=(1-я, 8)
+            RecommendedGuitarBaseFret = 1,
             Steps = new List<SongNoteStep>
             {
-                // 1. В траве сидел кузнечик
-                new(69, "В",       5, 5),
-                new(64, "тра-",    4, 5),
-                new(69, "-ве",     5, 5),
-                new(64, "си-",     4, 5),
-                new(69, "-дел",    5, 5),
-                new(68, "куз-",    5, 4),
-                new(68, "-не-чик", 5, 4),
+                // 1. В траве сидел кузнечик (пауза в конце фразы)
+                new(69, "В",       5, 5, 220, 45),
+                new(64, "тра-",    4, 5, 220, 45),
+                new(69, "-ве",     5, 5, 220, 45),
+                new(64, "си-",     4, 5, 220, 45),
+                new(69, "-дел",    5, 5, 220, 45),
+                new(68, "куз-",    5, 4, 220, 45),
+                new(68, "-не-чик", 5, 4, 420, 290),
 
-                // 2. В траве сидел кузнечик
-                new(68, "В",       5, 4),
-                new(64, "тра-",    4, 5),
-                new(68, "-ве",     5, 4),
-                new(64, "си-",     4, 5),
-                new(68, "-дел",    5, 4),
-                new(69, "куз-",    5, 5),
-                new(69, "-не-чик", 5, 5),
+                // 2. В траве сидел кузнечик (пауза)
+                new(68, "В",       5, 4, 220, 45),
+                new(64, "тра-",    4, 5, 220, 45),
+                new(68, "-ве",     5, 4, 220, 45),
+                new(64, "си-",     4, 5, 220, 45),
+                new(68, "-дел",    5, 4, 220, 45),
+                new(69, "куз-",    5, 5, 220, 45),
+                new(69, "-не-чик", 5, 5, 420, 290),
 
-                // 3. Совсем как огуречик
-                new(69, "Сов-",    5, 5),
-                new(64, "-сем",    4, 5),
-                new(69, "как",     5, 5),
-                new(64, "о-",      4, 5),
-                new(69, "-гу-",    5, 5),
-                new(68, "-ре-",    5, 4),
-                new(68, "-чик",    5, 4),
+                // 3. Совсем как огуречик (пауза)
+                new(69, "Сов-",    5, 5, 220, 45),
+                new(64, "-сем",    4, 5, 220, 45),
+                new(69, "как",     5, 5, 220, 45),
+                new(64, "о-",      4, 5, 220, 45),
+                new(69, "-гу-",    5, 5, 220, 45),
+                new(68, "-ре-",    5, 4, 220, 45),
+                new(68, "-чик",    5, 4, 420, 290),
 
-                // 4. Зелёненький он был!
-                new(68, "Зе-",     5, 4),
-                new(64, "-лё-",    4, 5),
-                new(68, "-нень-",  5, 4),
-                new(64, "-кий",    4, 5),
-                new(68, "он",      5, 4),
-                new(69, "был!",    5, 5),
+                // 4. Зелёненький он был! (длинная пауза перед припевом)
+                new(68, "Зе-",     5, 4, 220, 45),
+                new(64, "-лё-",    4, 5, 220, 45),
+                new(68, "-нень-",  5, 4, 220, 45),
+                new(64, "-кий",    4, 5, 220, 45),
+                new(68, "он",      5, 4, 220, 45),
+                new(69, "был!",    5, 5, 520, 380),
 
-                // 5. Припев: Представьте себе, представьте себе,
-                new(69, "Пред-",   5, 5),
-                new(71, "-ставь-", 5, 7),
-                new(71, "-те",     5, 7),
-                new(71, "се-",     5, 7),
-                new(71, "-бе,",    5, 7),
-                new(71, "пред-",   5, 7),
-                new(72, "-ставь-", 5, 8),
-                new(72, "-те",     5, 8),
-                new(72, "се-",     5, 8),
-                new(72, "-бе,",    5, 8),
+                // 5. Припев: Представьте себе, (пауза) представьте себе, (пауза)
+                new(69, "Пред-",   5, 5, 220, 45),
+                new(71, "-ставь-", 5, 7, 220, 45),
+                new(71, "-те",     5, 7, 220, 45),
+                new(71, "се-",     5, 7, 220, 45),
+                new(71, "-бе,",    5, 7, 360, 220),
+                new(71, "пред-",   5, 7, 220, 45),
+                new(72, "-ставь-", 5, 8, 220, 45),
+                new(72, "-те",     5, 8, 220, 45),
+                new(72, "се-",     5, 8, 220, 45),
+                new(72, "-бе,",    5, 8, 360, 220),
 
-                // 6. Совсем как огуречик!
-                new(72, "Сов-",    5, 8),
-                new(71, "-сем",    5, 7),
-                new(69, "как",     5, 5),
-                new(68, "о-",      5, 4),
-                new(69, "-гу-",    5, 5),
-                new(71, "-ре-",    5, 7),
-                new(71, "-чик!",   5, 7),
+                // 6. Совсем как огуречик! (пауза)
+                new(72, "Сов-",    5, 8, 220, 45),
+                new(71, "-сем",    5, 7, 220, 45),
+                new(69, "как",     5, 5, 220, 45),
+                new(68, "о-",      5, 4, 220, 45),
+                new(69, "-гу-",    5, 5, 220, 45),
+                new(71, "-ре-",    5, 7, 220, 45),
+                new(71, "-чик!",   5, 7, 440, 300),
 
-                // 7. Представьте себе, представставьте себе,
-                new(69, "Пред-",   5, 5),
-                new(71, "-ставь-", 5, 7),
-                new(71, "-те",     5, 7),
-                new(71, "се-",     5, 7),
-                new(71, "-бе,",    5, 7),
-                new(71, "пред-",   5, 7),
-                new(72, "-ставь-", 5, 8),
-                new(72, "-те",     5, 8),
-                new(72, "се-",     5, 8),
-                new(72, "-бе,",    5, 8),
+                // 7. Представьте себе, (пауза) представьте себе, (пауза)
+                new(69, "Пред-",   5, 5, 220, 45),
+                new(71, "-ставь-", 5, 7, 220, 45),
+                new(71, "-те",     5, 7, 220, 45),
+                new(71, "се-",     5, 7, 220, 45),
+                new(71, "-бе,",    5, 7, 360, 220),
+                new(71, "пред-",   5, 7, 220, 45),
+                new(72, "-ставь-", 5, 8, 220, 45),
+                new(72, "-те",     5, 8, 220, 45),
+                new(72, "се-",     5, 8, 220, 45),
+                new(72, "-бе,",    5, 8, 360, 220),
 
                 // 8. Зелёненький он был!
-                new(72, "Зе-",     5, 8),
-                new(71, "-лё-",    5, 7),
-                new(69, "-нень-",  5, 5),
-                new(68, "-кий",    5, 4),
-                new(69, "он",      5, 5),
-                new(69, "был!",    5, 5)
+                new(72, "Зе-",     5, 8, 220, 45),
+                new(71, "-лё-",    5, 7, 220, 45),
+                new(69, "-нень-",  5, 5, 220, 45),
+                new(68, "-кий",    5, 4, 220, 45),
+                new(69, "он",      5, 5, 240, 50),
+                new(69, "был!",    5, 5, 620, 0)
+            }
+        },
+        new SongDefinition
+        {
+            Id = "dog_waltz",
+            Title = "Собачий вальс",
+            Subtitle = "Популярная миниатюра • До мажор (47 нот)",
+            RecommendedGuitarBaseFret = 1, // Лады 2–8: C4=(3-я,5), D4=(3-я,7), E4=(2-я,5), F4=(2-я,6), G4=(1-я,3), A4=(1-я,5), B4=(1-я,7), C5=(1-я,8)
+            Steps = new List<SongNoteStep>
+            {
+                // Мотив 1: A - G - C - C (пауза)
+                new(69, "Та-",  5, 5, 190, 35),
+                new(67, "-да-", 5, 3, 190, 35),
+                new(60, "-там", 2, 5, 230, 45),
+                new(60, "там!", 2, 5, 340, 260),
+
+                // Мотив 2: A - G - C - C (пауза)
+                new(69, "Та-",  5, 5, 190, 35),
+                new(67, "-да-", 5, 3, 190, 35),
+                new(60, "-там", 2, 5, 230, 45),
+                new(60, "там!", 2, 5, 340, 260),
+
+                // Мотив 3: A - G - C - A - G - C - A - G - D - D (пауза)
+                new(69, "Та-",  5, 5, 180, 30),
+                new(67, "-да-", 5, 3, 180, 30),
+                new(60, "-там", 2, 5, 210, 40),
+                new(69, "та-",  5, 5, 180, 30),
+                new(67, "-да-", 5, 3, 180, 30),
+                new(60, "-там", 2, 5, 210, 40),
+                new(69, "та-",  5, 5, 180, 30),
+                new(67, "-да-", 5, 3, 180, 30),
+                new(62, "-там", 2, 7, 230, 45),
+                new(62, "там!", 2, 7, 360, 280),
+
+                // Мотив 4: A - G - D - D (пауза)
+                new(69, "Та-",  5, 5, 190, 35),
+                new(67, "-да-", 5, 3, 190, 35),
+                new(62, "-там", 2, 7, 230, 45),
+                new(62, "там!", 2, 7, 340, 260),
+
+                // Мотив 5: A - G - D - D (пауза)
+                new(69, "Та-",  5, 5, 190, 35),
+                new(67, "-да-", 5, 3, 190, 35),
+                new(62, "-там", 2, 7, 230, 45),
+                new(62, "там!", 2, 7, 340, 260),
+
+                // Мотив 6: A - G - D - A - G - D - A - G - C - C (пауза)
+                new(69, "Та-",  5, 5, 180, 30),
+                new(67, "-да-", 5, 3, 180, 30),
+                new(62, "-там", 2, 7, 210, 40),
+                new(69, "та-",  5, 5, 180, 30),
+                new(67, "-да-", 5, 3, 180, 30),
+                new(62, "-там", 2, 7, 210, 40),
+                new(69, "та-",  5, 5, 180, 30),
+                new(67, "-да-", 5, 3, 180, 30),
+                new(60, "-там", 2, 5, 230, 45),
+                new(60, "там!", 2, 5, 380, 300),
+
+                // Вторая часть: нисходящий вальсовый каскад C5 -> C4
+                new(72, "Вальс", 5, 8, 260, 45),
+                new(72, "вниз",  5, 8, 220, 40),
+                new(71, "по",    5, 7, 220, 40),
+                new(69, "гам-",  5, 5, 220, 40),
+                new(67, "-ме",   5, 3, 220, 40),
+                new(65, "пря-",  4, 6, 220, 40),
+                new(64, "-мо",   4, 5, 220, 40),
+                new(62, "в",     2, 7, 240, 45),
+                new(60, "До!",   2, 5, 620, 0)
             }
         }
     };
+
+    public static GuitarPosition FindBestGuitarPosition(int midiNote, int preferredBaseFret = 1)
+    {
+        int minZoneFret = preferredBaseFret + 1;
+        int maxZoneFret = preferredBaseFret + 7;
+
+        GuitarPosition? bestInZone = null;
+        GuitarPosition? bestOverall = null;
+
+        // Предпочитаем более тонкие струны (сверху вниз от 1-й к 6-й) для мелодий
+        for (int s = 5; s >= 0; s--)
+        {
+            int fret = midiNote - GuitarOpenStrings[s];
+            if (fret is < 0 or > 12) continue;
+
+            var candidate = new GuitarPosition(s, fret);
+            bestOverall ??= candidate;
+
+            if (fret >= minZoneFret && fret <= maxZoneFret)
+            {
+                bestInZone ??= candidate;
+            }
+        }
+
+        return bestInZone ?? bestOverall ?? new GuitarPosition(5, 0);
+    }
+
+    public static bool TryParseNoteNameToMidi(string raw, out int midiNote)
+    {
+        midiNote = 60;
+        if (string.IsNullOrWhiteSpace(raw)) return false;
+
+        string s = raw.Trim();
+        if (int.TryParse(s, out int numeric))
+        {
+            if (numeric is >= 21 and <= 108)
+            {
+                midiNote = numeric;
+                return true;
+            }
+            return false;
+        }
+
+        char letter = char.ToUpperInvariant(s[0]);
+        int basePc = letter switch
+        {
+            'C' => 0,
+            'D' => 2,
+            'E' => 4,
+            'F' => 5,
+            'G' => 7,
+            'A' => 9,
+            'B' or 'H' => 11,
+            _ => -1
+        };
+        if (basePc < 0) return false;
+
+        int idx = 1;
+        int accidental = 0;
+        if (idx < s.Length)
+        {
+            if (s[idx] == '#') { accidental = 1; idx++; }
+            else if (s[idx] == 'b' || s[idx] == 'B') { accidental = -1; idx++; }
+        }
+
+        int octave = 4;
+        if (idx < s.Length && !int.TryParse(s[idx..], out octave))
+        {
+            return false;
+        }
+
+        int computed = (octave + 1) * 12 + basePc + accidental;
+        if (computed is < 21 or > 108) return false;
+
+        midiNote = computed;
+        return true;
+    }
 
     private static readonly (string Suffix, int[] Intervals, bool AllowOmittedFifth)[] ChordTemplates =
     {

@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
-using NotePath.Models;
 
 namespace NotePath.Controls;
 
@@ -16,6 +15,7 @@ public sealed class SongQteTrackControl : FrameworkElement
         public string NoteLabel { get; init; } = string.Empty;
         public string Lyric { get; init; } = string.Empty;
         public string KeyHint { get; init; } = string.Empty;
+        public bool HasPauseAfter { get; init; }
     }
 
     private const double CardWidth = 76.0;
@@ -120,20 +120,17 @@ public sealed class SongQteTrackControl : FrameworkElement
         var font = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         var boldFont = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
-        // Фон QTE-дорожки
         dc.DrawRoundedRectangle(
             new SolidColorBrush(Color.FromRgb(16, 19, 27)),
             new Pen(new SolidColorBrush(Color.FromRgb(38, 44, 61)), 1),
             new Rect(0, 0, w, h),
             8, 8);
 
-        // Направляющая линия движения нот
         dc.DrawLine(
             new Pen(new SolidColorBrush(Color.FromRgb(32, 38, 54)), 1.5),
             new Point(14, h * 0.5),
             new Point(w - 14, h * 0.5));
 
-        // Подсветка активной зоны QTE-нажатия
         Color zoneColor = _flashIntensity > 0.01
             ? (_lastFlashWasHit ? Color.FromRgb(16, 185, 129) : Color.FromRgb(239, 68, 68))
             : Color.FromRgb(99, 102, 241);
@@ -148,16 +145,18 @@ public sealed class SongQteTrackControl : FrameworkElement
             hitZoneRect,
             8, 8);
 
-        // Метка зоны попадания сверху
         var qteLabel = new FormattedText("ИГРАЙ", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, 8.5,
             new SolidColorBrush(Color.FromRgb(165, 180, 252)), dpi);
         dc.DrawText(qteLabel, new Point(HitZoneCenterX - qteLabel.Width * 0.5, 8));
 
         if (_items.Count == 0) return;
 
-        // Отрисовываем видимое окно нот (1 прошедшая + текущая + предстоящие до правого края)
         int minIdx = Math.Max(0, _currentIndex - 1);
         int maxIdx = Math.Min(_items.Count - 1, _currentIndex + (int)Math.Ceiling((w - HitZoneCenterX) / CardSpacing) + 1);
+        var pausePen = new Pen(new SolidColorBrush(Color.FromArgb(140, 245, 158, 11)), 1.4)
+        {
+            DashStyle = DashStyles.Dash
+        };
 
         for (int i = minIdx; i <= maxIdx; i++)
         {
@@ -184,7 +183,13 @@ public sealed class SongQteTrackControl : FrameworkElement
 
             dc.DrawRoundedRectangle(cardBg, cardBorder, cardRect, 6, 6);
 
-            // Слог песни сверху карточки
+            // Вертикальный маркер паузы между фразами
+            if (item.HasPauseAfter)
+            {
+                double pauseX = cx + CardSpacing * 0.5;
+                dc.DrawLine(pausePen, new Point(pauseX, cardTop + 4), new Point(pauseX, cardRect.Bottom - 4));
+            }
+
             if (!string.IsNullOrEmpty(item.Lyric))
             {
                 var lyricBrush = new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 148, 163, 184));
@@ -192,7 +197,6 @@ public sealed class SongQteTrackControl : FrameworkElement
                 dc.DrawText(ftLyric, new Point(cx - ftLyric.Width * 0.5, cardTop + 4));
             }
 
-            // Название ноты в центре
             var noteBrush = isCurrent
                 ? Brushes.White
                 : new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 226, 232, 240));
@@ -200,7 +204,6 @@ public sealed class SongQteTrackControl : FrameworkElement
             double noteY = string.IsNullOrEmpty(item.Lyric) ? cardTop + 8 : cardTop + 18;
             dc.DrawText(ftNote, new Point(cx - ftNote.Width * 0.5, noteY));
 
-            // Бейдж с подсказкой кнопки ПК (если включена галочка «Подсказка кнопок»)
             if (_showKeyHints && !string.IsNullOrEmpty(item.KeyHint))
             {
                 var ftKey = new FormattedText(item.KeyHint, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, 10,
