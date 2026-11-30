@@ -35,7 +35,6 @@ public sealed class AudioEngine : IDisposable
             FracDelay = exactPeriod - IntDelay;
             Buffer = new double[IntDelay + 2];
 
-            // Точный коэффициент потерь на 1 период: (LoopGain)^(f * t) = exp(-t / tau)
             LoopGain = Math.Exp(-1.0 / (frequency * tauSeconds));
             BrightnessBlend = brightnessBlend;
 
@@ -51,10 +50,7 @@ public sealed class AudioEngine : IDisposable
             int idxB = idxA - 1;
             if (idxB < 0) idxB += len;
 
-            // Дробная линейная интерполяция для идеального строя на всех ладах и октавах
             double delayed = Buffer[idxA] * (1.0 - FracDelay) + Buffer[idxB] * FracDelay;
-
-            // Низкочастотный фильтр потерь струны + подмешивание предыдущего сэмпла
             double filtered = delayed * (1.0 - BrightnessBlend) + PrevOut * BrightnessBlend;
             PrevOut = filtered;
 
@@ -81,9 +77,12 @@ public sealed class AudioEngine : IDisposable
         public bool IsReleased;
         public double ReleaseAge;
         public bool IsMetronome;
+        public bool IsDrum;
+        public int DrumPiece;
+        public double NoiseState;
+        public double NoiseHpState;
         public bool IsActive = true;
 
-        // Волноводы физического моделирования (гитары и многострунные рояли)
         public StringWaveguide[]? Strings;
         public bool IgnoreNoteOff;
         public double BodyFilterLow;
@@ -206,35 +205,60 @@ public sealed class AudioEngine : IDisposable
     {
         if (!IsAvailable || _disposed) return;
 
-        double freq = MusicTheory.MidiToFrequency(midiNote);
         double vel = Math.Clamp(velocity, 0.1, 1.0);
-        double pitchNorm = Math.Clamp((midiNote - 36) / 52.0, 0.0, 1.0);
+
+        if (timbre == InstrumentTimbre.DrumKit)
+        {
+            lock (_voiceLock)
+            {
+                if (_voices.Count >= MaxVoices) _voices.RemoveAt(0);
+                _voices.Add(new SynthVoice
+                {
+                    MidiNote = midiNote,
+                    Velocity = vel,
+                    Timbre = timbre,
+                    IsDrum = true,
+                    DrumPiece = ((midiNote % 12) + 12) % 12,
+                    IgnoreNoteOff = true
+                });
+            }
+            return;
+        }
+
+        // Для бас-гитары опускаем регистр на октаву вниз, если нота сыграна выше C3 (MIDI 48)
+        int effectiveMidi = timbre == InstrumentTimbre.BassGuitar && midiNote >= 48
+            ? Math.Max(28, midiNote - 12)
+            : midiNote;
+
+        double freq = MusicTheory.MidiToFrequency(effectiveMidi);
+        double pitchNorm = Math.Clamp((effectiveMidi - 28) / 56.0, 0.0, 1.0);
 
         StringWaveguide[]? waveguides = null;
         bool ignoreNoteOff = false;
         double hammerImpulse = 0.0;
 
-        if (timbre is InstrumentTimbre.AcousticGuitar or InstrumentTimbre.NylonGuitar)
+        if (timbre is InstrumentTimbre.AcousticGuitar or InstrumentTimbre.NylonGuitar or InstrumentTimbre.BassGuitar)
         {
             bool isNylon = timbre == InstrumentTimbre.NylonGuitar;
-            int periodLen = Math.Clamp((int)Math.Ceiling(SampleRate / freq) + 2, 18, 2048);
-            var exc = BuildGuitarPluckExcitation(periodLen, isNylon, vel);
+            bool isBass = timbre == InstrumentTimbre.BassGuitar;
+            int periodLen = Math.Clamp((int)Math.Ceiling(SampleRate / freq) + 2, 18, 2200);
+            var exc = BuildPluckedExcitation(periodLen, isNylon, isBass, vel);
 
-            // Долгий естественный звон гитарных струн (3.4 с у стали, 2.5 с у нейлона)
-            double tau = isNylon
-                ? 2.65 - pitchNorm * 0.75
-                : 3.55 - pitchNorm * 0.95;
-            double blend = isNylon ? 0.34 : 0.18;
+            double tau = isBass
+                ? 3.1 - pitchNorm * 0.7
+                : isNylon
+                    ? 2.65 - pitchNorm * 0.75
+                    : 3.60 - pitchNorm * 0.95;
+            double blend = isBass ? 0.42 : isNylon ? 0.34 : 0.18;
 
             waveguides = new[] { new StringWaveguide(freq, tau, blend, exc) };
-            ignoreNoteOff = true;
+            ignoreNoteOff = !isBass; // На басу удержание/отпускание глушит ноту, на гитаре — свободный звон
         }
         else if (timbre is InstrumentTimbre.GrandPiano or InstrumentTimbre.UprightPiano)
         {
             bool isGrand = timbre == InstrumentTimbre.GrandPiano;
             int periodLen = Math.Clamp((int)Math.Ceiling(SampleRate / freq) + 2, 18, 2048);
 
-            // Физическое время затухания струн рояля при открытых демпферах
             double tau = isGrand
                 ? 4.6 - pitchNorm * 2.1
                 : 3.4 - pitchNorm * 1.6;
@@ -247,7 +271,6 @@ public sealed class AudioEngine : IDisposable
 
             if (isGrand)
             {
-                // Концертный рояль: 3 струны в хоре с микро-расстройкой (-0.55 / 0 / +0.65 цента)
                 var exc3 = BuildPianoHammerExcitation(periodLen, true, vel, seedOffset: 3);
                 waveguides = new[]
                 {
@@ -259,7 +282,6 @@ public sealed class AudioEngine : IDisposable
             }
             else
             {
-                // Кабинетное пианино: 2 струны в хоре с более тёплой расстройкой
                 waveguides = new[]
                 {
                     new StringWaveguide(freq * 0.99935, tau, blend, exc1),
@@ -273,7 +295,7 @@ public sealed class AudioEngine : IDisposable
         {
             foreach (var v in _voices)
             {
-                if (!v.IsMetronome && v.MidiNote == midiNote && !v.IsReleased)
+                if (!v.IsMetronome && !v.IsDrum && v.MidiNote == midiNote && !v.IsReleased)
                 {
                     v.IsReleased = true;
                     v.ReleaseAge = 0;
@@ -298,17 +320,18 @@ public sealed class AudioEngine : IDisposable
         }
     }
 
-    private static double[] BuildGuitarPluckExcitation(int length, bool isNylon, double velocity)
+    private static double[] BuildPluckedExcitation(int length, bool isNylon, bool isBass, double velocity)
     {
         var buf = new double[length];
         var rng = Random.Shared;
 
-        // Точка щипка ~1/5 длины струны формирует естественную гребёнчатую фильтрацию обертонов
-        int pickPos = Math.Max(2, length / 5);
+        int pickPos = Math.Max(2, length / (isBass ? 4 : 5));
         double lp = 0.0;
-        double smoothAlpha = isNylon
-            ? Math.Clamp(0.24 + velocity * 0.14, 0.2, 0.45)
-            : Math.Clamp(0.46 + velocity * 0.24, 0.4, 0.78);
+        double smoothAlpha = isBass
+            ? Math.Clamp(0.18 + velocity * 0.12, 0.16, 0.36)
+            : isNylon
+                ? Math.Clamp(0.24 + velocity * 0.14, 0.2, 0.45)
+                : Math.Clamp(0.46 + velocity * 0.24, 0.4, 0.78);
 
         for (int i = 0; i < length; i++)
         {
@@ -316,7 +339,8 @@ public sealed class AudioEngine : IDisposable
             double triangle = i < pickPos
                 ? (double)i / pickPos
                 : 1.0 - (double)(i - pickPos) / Math.Max(1, length - pickPos);
-            double raw = white * 0.58 + (triangle * 2.0 - 1.0) * 0.42;
+            double sineWeight = isBass ? 0.35 * Math.Sin(2.0 * Math.PI * i / length) : 0.0;
+            double raw = white * 0.54 + (triangle * 2.0 - 1.0) * 0.46 + sineWeight;
             lp += smoothAlpha * (raw - lp);
             buf[i] = lp;
         }
@@ -330,7 +354,6 @@ public sealed class AudioEngine : IDisposable
         var buf = new double[length];
         var rng = Random.Shared;
 
-        // Точка удара молоточка рояля находится на ~1/7 длины струны (подавляет 7-й диссонантный обертон!)
         int strikePoint = Math.Max(2, length / 7);
         double lp = 0.0;
         double feltBrightness = isGrand
@@ -373,7 +396,7 @@ public sealed class AudioEngine : IDisposable
         {
             foreach (var v in _voices)
             {
-                if (!v.IsMetronome && !v.IgnoreNoteOff && v.MidiNote == midiNote && !v.IsReleased)
+                if (!v.IsMetronome && !v.IsDrum && !v.IgnoreNoteOff && v.MidiNote == midiNote && !v.IsReleased)
                 {
                     v.IsReleased = true;
                     v.ReleaseAge = 0;
@@ -414,7 +437,8 @@ public sealed class AudioEngine : IDisposable
 
         bool isGuitar = timbre is InstrumentTimbre.AcousticGuitar
             or InstrumentTimbre.NylonGuitar
-            or InstrumentTimbre.CleanElectricGuitar;
+            or InstrumentTimbre.CleanElectricGuitar
+            or InstrumentTimbre.BassGuitar;
 
         try
         {
@@ -430,7 +454,6 @@ public sealed class AudioEngine : IDisposable
                         await Task.Delay(strumDelay, ct);
                     }
                 }
-                // Даём аккорду естественно прозвучать 1.8 секунды перед отпусканием клавиш
                 await Task.Delay(1800, ct);
                 foreach (var n in midiNotes)
                 {
@@ -527,7 +550,7 @@ public sealed class AudioEngine : IDisposable
                     }
                 }
 
-                double shaped = Math.Tanh(mix * vol * 0.60);
+                double shaped = Math.Tanh(mix * vol * 0.62);
                 short pcm = (short)Math.Clamp(shaped * 32767.0, short.MinValue, short.MaxValue);
 
                 int idx = frame * 2;
@@ -553,7 +576,12 @@ public sealed class AudioEngine : IDisposable
             return Math.Sin(v.Phase) * env * v.Velocity;
         }
 
-        // Физическое волноводное моделирование струн (Гитары и Рояли)
+        if (v.IsDrum)
+        {
+            return RenderDrumSample(v, dt, twoPi);
+        }
+
+        // Физическое волноводное моделирование струн (Гитары, Бас-гитара и Рояли)
         if (v.Strings != null)
         {
             double damperMul = 1.0;
@@ -562,9 +590,8 @@ public sealed class AudioEngine : IDisposable
             if (v.IsReleased && !v.IgnoreNoteOff)
             {
                 v.ReleaseAge += dt;
-                // Плавное прижатие войлочных демпферов к струнам рояля
                 damperMul = 0.9965;
-                releaseEnv = Math.Exp(-v.ReleaseAge * 13.0);
+                releaseEnv = Math.Exp(-v.ReleaseAge * 13.5);
             }
 
             double sum = 0.0;
@@ -575,9 +602,16 @@ public sealed class AudioEngine : IDisposable
             sum /= Math.Sqrt(v.Strings.Length);
 
             double output;
-            if (v.Timbre is InstrumentTimbre.AcousticGuitar or InstrumentTimbre.NylonGuitar)
+            if (v.Timbre == InstrumentTimbre.BassGuitar)
             {
-                // Резонанс деревянного корпуса гитары (нижний воздушный + верхний дековый)
+                // Плотный низкочастотный корпус и усилитель бас-гитары
+                v.BodyFilterLow += 0.018 * (sum - v.BodyFilterLow);
+                double subFund = Math.Sin(v.Phase) * 0.32 * Math.Exp(-v.AgeSeconds * 1.4);
+                v.Phase += twoPi * v.Frequency * dt;
+                output = (sum * 0.85 + v.BodyFilterLow * 0.75 + subFund) * releaseEnv * 1.75;
+            }
+            else if (v.Timbre is InstrumentTimbre.AcousticGuitar or InstrumentTimbre.NylonGuitar)
+            {
                 v.BodyFilterLow += 0.024 * (sum - v.BodyFilterLow);
                 v.BodyFilterMid += 0.075 * (sum - v.BodyFilterMid);
                 double body = v.BodyFilterLow * 0.45 + (v.BodyFilterMid - v.BodyFilterLow) * 0.25;
@@ -585,7 +619,6 @@ public sealed class AudioEngine : IDisposable
             }
             else
             {
-                // Резонанс деки рояля + мягкий стук войлочного молоточка в первые 15 мс
                 v.BodyFilterLow += 0.028 * (sum - v.BodyFilterLow);
                 v.BodyFilterMid += 0.090 * (sum - v.BodyFilterMid);
                 double soundboard = v.BodyFilterLow * 0.38 + (v.BodyFilterMid - v.BodyFilterLow) * 0.22;
@@ -647,13 +680,12 @@ public sealed class AudioEngine : IDisposable
 
             case InstrumentTimbre.WarmSynthPad:
             {
-                // Аналоговый синт-пэд: три расстроенных осциллятора + тёплая фильтрация
                 v.PhaseDetuneUp += twoPi * (v.Frequency * 1.0038) * dt;
                 v.PhaseDetuneDown += twoPi * (v.Frequency * 0.9962) * dt;
                 if (v.PhaseDetuneUp > twoPi * 1024.0) v.PhaseDetuneUp -= twoPi * 1024.0;
                 if (v.PhaseDetuneDown > twoPi * 1024.0) v.PhaseDetuneDown -= twoPi * 1024.0;
 
-                minActiveAge = 0.35; // Защита от отключения во время плавной атаки
+                minActiveAge = 0.35;
                 attack = Math.Min(1.0, v.AgeSeconds / 0.11);
                 decay = Math.Exp(-v.AgeSeconds * 0.28);
 
@@ -703,6 +735,110 @@ public sealed class AudioEngine : IDisposable
         }
 
         return wave * envTotal * v.Velocity;
+    }
+
+    private static double RenderDrumSample(SynthVoice v, double dt, double twoPi)
+    {
+        double t = v.AgeSeconds;
+        double white = Random.Shared.NextDouble() * 2.0 - 1.0;
+
+        // ВЧ-шум для хай-хэтов, рабочего барабана и тарелок
+        v.NoiseHpState += 0.55 * (white - v.NoiseHpState);
+        double hpNoise = white - v.NoiseHpState;
+
+        switch (v.DrumPiece)
+        {
+            case 0: // Бочка (Kick)
+            {
+                if (t > 0.38) { v.IsActive = false; return 0.0; }
+                double freq = 46.0 + 115.0 * Math.Exp(-t * 48.0);
+                v.Phase += twoPi * freq * dt;
+                double body = Math.Sin(v.Phase) * Math.Exp(-t * 11.5);
+                double click = Math.Exp(-t * 260.0) * 0.45 * white;
+                return (body * 1.25 + click) * v.Velocity;
+            }
+
+            case 1: // Римшот (Rimshot)
+            {
+                if (t > 0.12) { v.IsActive = false; return 0.0; }
+                v.Phase += twoPi * 415.0 * dt;
+                double tone = Math.Sin(v.Phase) + 0.65 * Math.Sin(v.Phase * 2.75);
+                return tone * Math.Exp(-t * 68.0) * v.Velocity;
+            }
+
+            case 2: // Рабочий барабан (Snare)
+            {
+                if (t > 0.32) { v.IsActive = false; return 0.0; }
+                double freq = 182.0 + 55.0 * Math.Exp(-t * 60.0);
+                v.Phase += twoPi * freq * dt;
+                double shell = (Math.Sin(v.Phase) * 0.65 + Math.Sin(v.Phase * 1.81) * 0.35) * Math.Exp(-t * 22.0);
+                v.NoiseState += 0.35 * (white - v.NoiseState);
+                double wires = v.NoiseState * Math.Exp(-t * 16.5);
+                return (shell * 0.85 + wires * 0.95) * v.Velocity;
+            }
+
+            case 3: // Хлопок (Hand Clap)
+            {
+                if (t > 0.34) { v.IsActive = false; return 0.0; }
+                double burst = 0.0;
+                if (t < 0.042)
+                {
+                    double local = (t % 0.011) / 0.011;
+                    burst = Math.Exp(-local * 5.0);
+                }
+                double tail = Math.Exp(-Math.Max(0.0, t - 0.03) * 15.0) * 0.65;
+                v.NoiseState += 0.32 * (hpNoise - v.NoiseState);
+                return v.NoiseState * (burst + tail) * 1.25 * v.Velocity;
+            }
+
+            case 4: // Низкий том (Floor Tom)
+            case 5: // Средний том (Mid Tom)
+            case 7: // Высокий том (High Tom)
+            {
+                if (t > 0.42) { v.IsActive = false; return 0.0; }
+                double baseFreq = v.DrumPiece == 4 ? 74.0 : v.DrumPiece == 5 ? 108.0 : 148.0;
+                double freq = baseFreq + 42.0 * Math.Exp(-t * 34.0);
+                v.Phase += twoPi * freq * dt;
+                double skin = Math.Sin(v.Phase) + 0.25 * Math.Sin(v.Phase * 1.58);
+                return skin * Math.Exp(-t * 10.5) * 1.15 * v.Velocity;
+            }
+
+            case 6: // Закрытый хай-хэт (Closed Hi-Hat)
+            case 8: // Педальный хай-хэт (Pedal Hi-Hat)
+            {
+                double maxT = v.DrumPiece == 6 ? 0.085 : 0.12;
+                double rate = v.DrumPiece == 6 ? 68.0 : 48.0;
+                if (t > maxT) { v.IsActive = false; return 0.0; }
+                v.Phase += twoPi * 540.0 * dt;
+                double metal = Math.Sin(v.Phase * 1.48) * Math.Sin(v.Phase * 2.13) * 0.45 + hpNoise * 0.75;
+                return metal * Math.Exp(-t * rate) * v.Velocity;
+            }
+
+            case 10: // Открытый хай-хэт (Open Hi-Hat)
+            {
+                if (t > 0.46) { v.IsActive = false; return 0.0; }
+                v.Phase += twoPi * 540.0 * dt;
+                double metal = Math.Sin(v.Phase * 1.48) * Math.Sin(v.Phase * 2.13) * 0.42 + hpNoise * 0.78;
+                return metal * Math.Exp(-t * 9.5) * 0.9 * v.Velocity;
+            }
+
+            case 9: // Крэш-тарелка (Crash Cymbal)
+            {
+                if (t > 1.45) { v.IsActive = false; return 0.0; }
+                v.Phase += twoPi * 410.0 * dt;
+                double shimmer = Math.Sin(v.Phase * 1.73) * Math.Sin(v.Phase * 2.91) * 0.38 + hpNoise * 0.85;
+                return shimmer * Math.Exp(-t * 3.1) * 0.95 * v.Velocity;
+            }
+
+            default: // Райд-тарелка (Ride Cymbal)
+            {
+                if (t > 0.95) { v.IsActive = false; return 0.0; }
+                v.Phase += twoPi * 620.0 * dt;
+                double ping = Math.Sin(v.Phase * 4.5) * Math.Exp(-t * 18.0) * 0.45;
+                double wash = (Math.Sin(v.Phase * 1.62) * 0.30 + hpNoise * 0.65) * Math.Exp(-t * 4.8);
+                return (ping + wash) * 0.95 * v.Velocity;
+            }
+        }
     }
 
     public void Dispose()

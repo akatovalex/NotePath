@@ -27,6 +27,7 @@ public sealed class PianoControl : FrameworkElement
     private int _startMidi = 48; // C3
     private int _endMidi = 84;   // C6
     private int? _mouseCapturedNote;
+    private int? _highlightRootPitchClass;
     private bool _showNoteLabels = true;
     private bool _showKeyboardHints = true;
 
@@ -99,7 +100,7 @@ public sealed class PianoControl : FrameworkElement
 
     public void SetOctaveRange(int baseOctave, int octaveCount = 3)
     {
-        int start = (Math.Clamp(baseOctave, 1, 5) + 1) * 12; // C of baseOctave
+        int start = (Math.Clamp(baseOctave, 1, 5) + 1) * 12;
         int end = start + Math.Clamp(octaveCount, 2, 4) * 12;
         _startMidi = start;
         _endMidi = Math.Min(108, end);
@@ -126,9 +127,10 @@ public sealed class PianoControl : FrameworkElement
         }
     }
 
-    public void SetHighlightedNotes(IEnumerable<int>? midiNotes)
+    public void SetHighlightedNotes(IEnumerable<int>? midiNotes, int? rootPitchClass = null)
     {
         _highlightedNotes.Clear();
+        _highlightRootPitchClass = rootPitchClass;
         if (midiNotes != null)
         {
             foreach (var n in midiNotes) _highlightedNotes.Add(n);
@@ -150,6 +152,7 @@ public sealed class PianoControl : FrameworkElement
     {
         _highlightedNotes.Clear();
         _targetNotes.Clear();
+        _highlightRootPitchClass = null;
         InvalidateVisual();
     }
 
@@ -232,7 +235,6 @@ public sealed class PianoControl : FrameworkElement
         var typeface = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         var hintTypeface = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
-        // Фон корпуса
         dc.DrawRoundedRectangle(
             new SolidColorBrush(Color.FromRgb(18, 20, 26)),
             new Pen(new SolidColorBrush(Color.FromRgb(42, 46, 58)), 1),
@@ -242,7 +244,7 @@ public sealed class PianoControl : FrameworkElement
         var whiteBorderPen = new Pen(new SolidColorBrush(Color.FromRgb(30, 34, 44)), 1.0);
         var blackBorderPen = new Pen(new SolidColorBrush(Color.FromRgb(10, 12, 16)), 1.0);
 
-        // 1. Белые клавиши
+        // 1. Белые клавиши (без сплошной перекраски при подсветке гаммы — только цветной кружок)
         foreach (var k in _keys)
         {
             if (k.IsBlack) continue;
@@ -250,27 +252,25 @@ public sealed class PianoControl : FrameworkElement
             bool isPressed = _pressedNotes.Contains(k.MidiNote);
             bool isTarget = _targetNotes.Contains(k.MidiNote);
             bool isHighlight = _highlightedNotes.Contains(k.MidiNote);
+            bool isRoot = _highlightRootPitchClass.HasValue && (k.MidiNote % 12) == _highlightRootPitchClass.Value;
 
-            Brush fill;
-            if (isPressed)
-                fill = new SolidColorBrush(Color.FromRgb(129, 140, 248)); // Indigo-400
-            else if (isTarget)
-                fill = new SolidColorBrush(Color.FromRgb(199, 210, 254)); // Indigo-200
-            else if (isHighlight)
-                fill = new SolidColorBrush(Color.FromRgb(167, 243, 208)); // Emerald-200
-            else
-                fill = new SolidColorBrush(Color.FromRgb(238, 241, 246));
+            Brush fill = isPressed
+                ? new SolidColorBrush(Color.FromRgb(129, 140, 248))
+                : new SolidColorBrush(Color.FromRgb(238, 241, 246));
 
             var rect = new Rect(k.Bounds.X + 0.5, k.Bounds.Y + 1, Math.Max(2, k.Bounds.Width - 1), Math.Max(4, k.Bounds.Height - 2));
             dc.DrawRoundedRectangle(fill, whiteBorderPen, rect, 3, 3);
 
-            // Индикатор целевой/выделенной ноты
+            // Цветной кружок-индикатор для гаммы или целевой ноты урока
             if (isTarget || isHighlight)
             {
-                var dotBrush = isTarget
-                    ? new SolidColorBrush(Color.FromRgb(79, 70, 229))
-                    : new SolidColorBrush(Color.FromRgb(16, 185, 129));
-                dc.DrawEllipse(dotBrush, null, new Point(rect.X + rect.Width / 2, rect.Bottom - 34), 4, 4);
+                Brush dotBrush = isTarget
+                    ? new SolidColorBrush(Color.FromRgb(99, 102, 241))
+                    : isRoot
+                        ? new SolidColorBrush(Color.FromRgb(245, 158, 11))
+                        : new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                var dotPen = new Pen(new SolidColorBrush(Color.FromRgb(24, 28, 38)), 1.2);
+                dc.DrawEllipse(dotBrush, dotPen, new Point(rect.X + rect.Width / 2, rect.Bottom - 32), 5.2, 5.2);
             }
 
             if (_showNoteLabels && rect.Width >= 18)
@@ -297,7 +297,7 @@ public sealed class PianoControl : FrameworkElement
             }
         }
 
-        // 2. Чёрные клавиши поверх белых
+        // 2. Чёрные клавиши (также с аккуратным цветным кружком вместо перекрашивания)
         foreach (var k in _keys)
         {
             if (!k.IsBlack) continue;
@@ -305,19 +305,25 @@ public sealed class PianoControl : FrameworkElement
             bool isPressed = _pressedNotes.Contains(k.MidiNote);
             bool isTarget = _targetNotes.Contains(k.MidiNote);
             bool isHighlight = _highlightedNotes.Contains(k.MidiNote);
+            bool isRoot = _highlightRootPitchClass.HasValue && (k.MidiNote % 12) == _highlightRootPitchClass.Value;
 
-            Brush fill;
-            if (isPressed)
-                fill = new SolidColorBrush(Color.FromRgb(99, 102, 241));
-            else if (isTarget)
-                fill = new SolidColorBrush(Color.FromRgb(67, 56, 202));
-            else if (isHighlight)
-                fill = new SolidColorBrush(Color.FromRgb(5, 150, 105));
-            else
-                fill = new SolidColorBrush(Color.FromRgb(28, 31, 40));
+            Brush fill = isPressed
+                ? new SolidColorBrush(Color.FromRgb(99, 102, 241))
+                : new SolidColorBrush(Color.FromRgb(28, 31, 40));
 
             var rect = new Rect(k.Bounds.X, k.Bounds.Y + 1, k.Bounds.Width, k.Bounds.Height);
             dc.DrawRoundedRectangle(fill, blackBorderPen, rect, 3, 3);
+
+            if (isTarget || isHighlight)
+            {
+                Brush dotBrush = isTarget
+                    ? new SolidColorBrush(Color.FromRgb(129, 140, 248))
+                    : isRoot
+                        ? new SolidColorBrush(Color.FromRgb(245, 158, 11))
+                        : new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                var dotPen = new Pen(new SolidColorBrush(Color.FromRgb(241, 245, 249)), 1.0);
+                dc.DrawEllipse(dotBrush, dotPen, new Point(rect.X + rect.Width / 2, rect.Bottom - 29), 4.5, 4.5);
+            }
 
             if (_showKeyboardHints && _keyboardHints.TryGetValue(k.MidiNote, out string? hint) && rect.Width >= 14)
             {
@@ -329,14 +335,13 @@ public sealed class PianoControl : FrameworkElement
                     9,
                     new SolidColorBrush(Color.FromRgb(203, 213, 225)),
                     dpi);
-                dc.DrawText(ft, new Point(rect.X + (rect.Width - ft.Width) / 2, rect.Bottom - 18));
+                dc.DrawText(ft, new Point(rect.X + (rect.Width - ft.Width) / 2, rect.Bottom - 17));
             }
         }
     }
 
     private int? HitTestNote(Point pt)
     {
-        // Сначала проверяем чёрные клавиши (они сверху)
         for (int i = _keys.Count - 1; i >= 0; i--)
         {
             var k = _keys[i];

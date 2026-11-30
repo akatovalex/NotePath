@@ -12,8 +12,10 @@ public enum InstrumentTimbre
     AcousticGuitar = 3,
     NylonGuitar = 4,
     CleanElectricGuitar = 5,
-    WarmSynthPad = 6,
-    HammondOrgan = 7
+    BassGuitar = 6,
+    DrumKit = 7,
+    WarmSynthPad = 8,
+    HammondOrgan = 9
 }
 
 public enum LessonTrack
@@ -116,6 +118,8 @@ public static class MusicTheory
         (InstrumentTimbre.AcousticGuitar, "Акустическая гитара (сталь)"),
         (InstrumentTimbre.NylonGuitar, "Классическая гитара (нейлон)"),
         (InstrumentTimbre.CleanElectricGuitar, "Электрогитара Clean"),
+        (InstrumentTimbre.BassGuitar, "Бас-гитара (Finger Bass)"),
+        (InstrumentTimbre.DrumKit, "Ударные (Drum Kit)"),
         (InstrumentTimbre.WarmSynthPad, "Аналоговый синт-пэд"),
         (InstrumentTimbre.HammondOrgan, "Электроорган (Tonewheel)")
     };
@@ -140,6 +144,26 @@ public static class MusicTheory
     {
         int pc = ((midiNote % 12) + 12) % 12;
         return NoteNamesRu[pc];
+    }
+
+    public static string GetDrumName(int midiNote)
+    {
+        int pc = ((midiNote % 12) + 12) % 12;
+        return pc switch
+        {
+            0 => "Бочка (Kick)",
+            1 => "Римшот (Rimshot)",
+            2 => "Рабочий барабан (Snare)",
+            3 => "Хлопок (Hand Clap)",
+            4 => "Низкий том (Floor Tom)",
+            5 => "Средний том (Mid Tom)",
+            6 => "Закрытый хай-хэт (Closed Hi-Hat)",
+            7 => "Высокий том (High Tom)",
+            8 => "Педальный хэт (Pedal Hi-Hat)",
+            9 => "Крэш-тарелка (Crash Cymbal)",
+            10 => "Открытый хай-хэт (Open Hi-Hat)",
+            _ => "Райд-тарелка (Ride Cymbal)"
+        };
     }
 
     public static bool IsBlackKey(int midiNote)
@@ -270,7 +294,7 @@ public static class MusicTheory
             GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,4), new GuitarPosition(3,4), new GuitarPosition(4,3), new GuitarPosition(5,2) }
         },
 
-        // --- СЛОЖНЫЕ И ДЖАЗОВЫЕ (Септаккорды, Maj7, Sus, Add9, Dim) ---
+        // --- СЛОЖНЫЕ И ДЖАЗОВЫЕ ---
         new ChordDiagramPreset
         {
             Name = "C7", Category = "Сложные",

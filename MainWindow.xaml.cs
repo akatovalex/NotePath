@@ -213,7 +213,6 @@ public partial class MainWindow : Window
             }
         }
 
-        // Подсвечиваем начальный аккорд Em без автопроигрывания при старте
         var initial = MusicTheory.GuitarChordPresets.FirstOrDefault(c => c.Name == "Em");
         if (initial != null)
         {
@@ -230,7 +229,8 @@ public partial class MainWindow : Window
     {
         _selectedGuitarChord = chord;
         FreeGuitar.SetHighlightedShape(chord.GuitarShape, chord.MutedStrings);
-        TxtGuitarLiveInfo.Text = $"Аккорд {chord.Name} ({chord.Category}) — нажмите «Сыграть бой» или кликайте по струнам.";
+        TxtGuitarLiveInfo.Text = $"Аккорд {chord.Name} ({chord.Category}) — нажмите Пробел или «Сыграть бой».";
+        GlobalTrebleStaff.SetNotes(chord.MidiNotes, $"Аккорд {chord.Name}: {string.Join(" – ", chord.MidiNotes.Select(n => MusicTheory.MidiToName(n, false)))}");
 
         foreach (var (preset, btn) in _guitarChordButtons)
         {
@@ -490,6 +490,11 @@ public partial class MainWindow : Window
         PanelLessonTheory.Visibility = Visibility.Visible;
         PanelLessonExercise.Visibility = Visibility.Collapsed;
         PanelFeedback.Visibility = Visibility.Collapsed;
+
+        if (lesson.DemoMidiNotes.Length > 0)
+        {
+            GlobalTrebleStaff.SetNotes(lesson.DemoMidiNotes);
+        }
     }
 
     private void LoadCurrentExercise()
@@ -661,7 +666,18 @@ public partial class MainWindow : Window
     {
         var timbre = GetSelectedPianoTimbre();
         _audio.NoteOn(midi, timbre);
-        TxtPianoLiveInfo.Text = $"Нота: {MusicTheory.MidiToName(midi)} ({MusicTheory.MidiToRuName(midi)}) — {MusicTheory.MidiToFrequency(midi):F1} Гц";
+
+        if (timbre == InstrumentTimbre.DrumKit)
+        {
+            string drum = MusicTheory.GetDrumName(midi);
+            TxtPianoLiveInfo.Text = $"Ударные: {drum} — клавиша {MusicTheory.MidiToName(midi)}";
+            GlobalTrebleStaff.SetNotes(new[] { midi }, $"Ударные: {drum}");
+        }
+        else
+        {
+            TxtPianoLiveInfo.Text = $"Нота: {MusicTheory.MidiToName(midi)} ({MusicTheory.MidiToRuName(midi)}) — {MusicTheory.MidiToFrequency(midi):F1} Гц";
+            GlobalTrebleStaff.SetNotes(new[] { midi });
+        }
     }
 
     private void OnFreePianoNoteReleased(int midi) => _audio.NoteOff(midi);
@@ -669,6 +685,7 @@ public partial class MainWindow : Window
     private void OnLessonPianoNotePressed(int midi)
     {
         _audio.NoteOn(midi, GetSelectedPianoTimbre());
+        GlobalTrebleStaff.SetNotes(new[] { midi });
         if (_exerciseLocked || _currentLesson == null) return;
 
         var ex = _currentLesson.Exercises[_currentExerciseIndex];
@@ -677,12 +694,14 @@ public partial class MainWindow : Window
             _recordedPianoSequence.Add(midi);
             string list = string.Join(" – ", _recordedPianoSequence.Select(n => MusicTheory.MidiToName(n, false)));
             TxtPianoExerciseStatus.Text = $"Сыграно ({_recordedPianoSequence.Count}/{ex.TargetMidiNotes.Length}): {list}";
+            GlobalTrebleStaff.SetNotes(_recordedPianoSequence);
         }
         else if (ex.Type == ExerciseType.PlayPianoChord)
         {
             _recordedPianoChord.Add(midi);
             string list = string.Join(" + ", _recordedPianoChord.OrderBy(n => n).Select(n => MusicTheory.MidiToName(n, false)));
             TxtPianoExerciseStatus.Text = $"Набранные ноты: {list}";
+            GlobalTrebleStaff.SetNotes(_recordedPianoChord);
         }
     }
 
@@ -691,13 +710,26 @@ public partial class MainWindow : Window
     private void OnFreeGuitarClicked(GuitarPosition pos)
     {
         int midi = pos.MidiNote;
-        _audio.NoteOn(midi, GetSelectedGuitarTimbre(), 0.85);
-        TxtGuitarLiveInfo.Text = $"Струна {6 - pos.StringIndex}, лад {pos.Fret} — нота {MusicTheory.MidiToName(midi)} ({MusicTheory.MidiToRuName(midi)})";
+        var timbre = GetSelectedGuitarTimbre();
+        _audio.NoteOn(midi, timbre, 0.85);
+
+        if (timbre == InstrumentTimbre.DrumKit)
+        {
+            string drum = MusicTheory.GetDrumName(midi);
+            TxtGuitarLiveInfo.Text = $"Струна {6 - pos.StringIndex}, лад {pos.Fret} — {drum}";
+            GlobalTrebleStaff.SetNotes(new[] { midi }, $"Ударные: {drum}");
+        }
+        else
+        {
+            TxtGuitarLiveInfo.Text = $"Струна {6 - pos.StringIndex}, лад {pos.Fret} — нота {MusicTheory.MidiToName(midi)} ({MusicTheory.MidiToRuName(midi)})";
+            GlobalTrebleStaff.SetNotes(new[] { midi });
+        }
     }
 
     private void OnLessonGuitarClicked(GuitarPosition pos)
     {
         _audio.NoteOn(pos.MidiNote, GetSelectedGuitarTimbre(), 0.85);
+        GlobalTrebleStaff.SetNotes(LessonGuitar.SelectedPositions.Select(p => p.MidiNote));
         if (_currentLesson == null) return;
         var ex = _currentLesson.Exercises[_currentExerciseIndex];
         TxtGuitarExerciseStatus.Text = $"Выбрано точек: {LessonGuitar.SelectedPositions.Count} из {ex.TargetGuitarPositions.Length}";
@@ -705,6 +737,17 @@ public partial class MainWindow : Window
 
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
+        // Пробел на вкладке «Гитара» проигрывает бой выбранного аккорда
+        if (e.Key == Key.Space && ViewGuitar.Visibility == Visibility.Visible)
+        {
+            e.Handled = true;
+            if (!e.IsRepeat)
+            {
+                OnStrumSelectedChordClick(this, new RoutedEventArgs());
+            }
+            return;
+        }
+
         if (e.IsRepeat || !_keyToOffset.TryGetValue(e.Key, out int offset)) return;
         bool pianoVisible = ViewPiano.Visibility == Visibility.Visible ||
                             (ViewLessonRunner.Visibility == Visibility.Visible && PanelExercisePiano.Visibility == Visibility.Visible);
@@ -760,6 +803,10 @@ public partial class MainWindow : Window
     // =========================================================================
     private void PlayAudioSafe(int[] notes, bool asChord, InstrumentTimbre timbre)
     {
+        if (notes.Length > 0)
+        {
+            GlobalTrebleStaff.SetNotes(notes);
+        }
         _playbackCts?.Cancel();
         _playbackCts?.Dispose();
         _playbackCts = new CancellationTokenSource();
@@ -898,7 +945,7 @@ public partial class MainWindow : Window
             int rootMidi = (oct + 1) * 12 + rootPc;
             foreach (int iv in intervals) highlighted.Add(rootMidi + iv);
         }
-        FreePiano.SetHighlightedNotes(highlighted);
+        FreePiano.SetHighlightedNotes(highlighted, rootPc);
     }
 
     private void OnClearPianoHighlightClick(object sender, RoutedEventArgs e)

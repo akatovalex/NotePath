@@ -20,9 +20,11 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
     private readonly HashSet<(int StringIdx, int Fret)> _selectedPositions = new();
     private readonly HashSet<(int StringIdx, int Fret)> _highlightedPositions = new();
+    private readonly HashSet<(int StringIdx, int Fret)> _dragVisitedPositions = new();
     private readonly HashSet<int> _mutedStrings = new();
 
     private (int StringIdx, int Fret)? _lastClicked;
+    private (int StringIdx, int Fret)? _lastSlidPosition;
     private bool _isExerciseSelectMode;
 
     public event Action<GuitarPosition>? PositionClicked;
@@ -96,7 +98,6 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
     private double GetStringY(int stringIndex, double boardHeight)
     {
-        // Стандартная ориентация табов: 1-я струна (index=5, E4) сверху, 6-я (index=0, E2) снизу
         int visualRow = (StringCount - 1) - stringIndex;
         double step = boardHeight / (StringCount - 1);
         return TopMargin + visualRow * step;
@@ -123,21 +124,18 @@ public sealed class GuitarFretboardControl : FrameworkElement
         var font = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         var boldFont = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
-        // Корпус грифа
         dc.DrawRoundedRectangle(
             new SolidColorBrush(Color.FromRgb(22, 24, 31)),
             new Pen(new SolidColorBrush(Color.FromRgb(44, 49, 62)), 1),
             new Rect(0, 0, w, h),
             8, 8);
 
-        // Накладка грифа (тёмный палисандр)
         dc.DrawRoundedRectangle(
             new SolidColorBrush(Color.FromRgb(30, 27, 32)),
             null,
             new Rect(LeftMargin, TopMargin - 8, boardW, boardH + 16),
             4, 4);
 
-        // Маркеры ладов (3, 5, 7, 9, 12)
         var inlayBrush = new SolidColorBrush(Color.FromRgb(64, 68, 82));
         int[] singleDots = { 3, 5, 7, 9 };
         foreach (int f in singleDots)
@@ -146,12 +144,11 @@ public sealed class GuitarFretboardControl : FrameworkElement
             double cy = TopMargin + boardH * 0.5;
             dc.DrawEllipse(inlayBrush, null, new Point(cx, cy), 4.5, 4.5);
         }
-        // Двойной маркер на 12-м ладу
+
         double x12 = LeftMargin + 11.5 * fretW;
         dc.DrawEllipse(inlayBrush, null, new Point(x12, TopMargin + boardH * 0.30), 4.5, 4.5);
         dc.DrawEllipse(inlayBrush, null, new Point(x12, TopMargin + boardH * 0.70), 4.5, 4.5);
 
-        // Порожки (лады)
         var fretPen = new Pen(new SolidColorBrush(Color.FromRgb(92, 98, 114)), 1.3);
         var nutPen = new Pen(new SolidColorBrush(Color.FromRgb(226, 232, 240)), 3.5);
         for (int f = 0; f <= FretCount; f++)
@@ -169,7 +166,6 @@ public sealed class GuitarFretboardControl : FrameworkElement
             }
         }
 
-        // Струны и подписи слева
         for (int s = 0; s < StringCount; s++)
         {
             double y = GetStringY(s, boardH);
@@ -183,7 +179,6 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
             if (_mutedStrings.Contains(s))
             {
-                // Векторный крестик «X» (заглушённая струна)
                 double cx = LeftMargin - 14;
                 var xPen = new Pen(new SolidColorBrush(Color.FromRgb(239, 68, 68)), 1.8);
                 dc.DrawLine(xPen, new Point(cx - 4, y - 4), new Point(cx + 4, y + 4));
@@ -191,20 +186,17 @@ public sealed class GuitarFretboardControl : FrameworkElement
             }
         }
 
-        // Отрисовка подсвеченных (демо/справочник) точек
         foreach (var (s, f) in _highlightedPositions)
         {
             if (_selectedPositions.Contains((s, f))) continue;
             DrawMarker(dc, s, f, boardW, boardH, fretW, Color.FromRgb(16, 185, 129), boldFont, dpi);
         }
 
-        // Отрисовка выбранных пользователем точек
         foreach (var (s, f) in _selectedPositions)
         {
             DrawMarker(dc, s, f, boardW, boardH, fretW, Color.FromRgb(99, 102, 241), boldFont, dpi);
         }
 
-        // Краткая подсветка последнего клика в свободном режиме
         if (!_isExerciseSelectMode && _lastClicked.HasValue &&
             !_selectedPositions.Contains(_lastClicked.Value) &&
             !_highlightedPositions.Contains(_lastClicked.Value))
@@ -241,15 +233,12 @@ public sealed class GuitarFretboardControl : FrameworkElement
         dc.DrawText(ft, new Point(x - ft.Width * 0.5, y - ft.Height * 0.5));
     }
 
-    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    private (int StringIdx, int Fret)? HitTestPosition(Point pt)
     {
-        base.OnMouseLeftButtonDown(e);
-        Point pt = e.GetPosition(this);
         double boardW = ActualWidth - LeftMargin - RightMargin;
         double boardH = ActualHeight - TopMargin - BottomMargin;
-        if (boardW <= 10 || boardH <= 10) return;
+        if (boardW <= 10 || boardH <= 10) return null;
 
-        // Определяем ближайшую струну
         int bestString = 0;
         double bestDist = double.MaxValue;
         for (int s = 0; s < StringCount; s++)
@@ -261,9 +250,8 @@ public sealed class GuitarFretboardControl : FrameworkElement
                 bestString = s;
             }
         }
-        if (bestDist > 26) return;
+        if (bestDist > 26) return null;
 
-        // Определяем лад (0 = открытая струна слева от порожка)
         int fret;
         if (pt.X < LeftMargin)
         {
@@ -276,7 +264,22 @@ public sealed class GuitarFretboardControl : FrameworkElement
             fret = Math.Clamp(fret, 1, FretCount);
         }
 
-        var key = (bestString, fret);
+        return (bestString, fret);
+    }
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        CaptureMouse();
+        _dragVisitedPositions.Clear();
+
+        var hit = HitTestPosition(e.GetPosition(this));
+        if (!hit.HasValue) return;
+
+        var key = hit.Value;
+        _lastSlidPosition = key;
+        _dragVisitedPositions.Add(key);
+
         if (_isExerciseSelectMode)
         {
             if (!_selectedPositions.Add(key))
@@ -290,6 +293,49 @@ public sealed class GuitarFretboardControl : FrameworkElement
         }
 
         InvalidateVisual();
-        PositionClicked?.Invoke(new GuitarPosition(bestString, fret));
+        PositionClicked?.Invoke(new GuitarPosition(key.StringIdx, key.Fret));
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (!IsMouseCaptured || e.LeftButton != MouseButtonState.Pressed) return;
+
+        var hit = HitTestPosition(e.GetPosition(this));
+        if (!hit.HasValue || hit.Value == _lastSlidPosition) return;
+
+        var key = hit.Value;
+        _lastSlidPosition = key;
+
+        if (_isExerciseSelectMode)
+        {
+            if (_dragVisitedPositions.Add(key))
+            {
+                _selectedPositions.Add(key);
+                InvalidateVisual();
+                PositionClicked?.Invoke(new GuitarPosition(key.StringIdx, key.Fret));
+            }
+        }
+        else
+        {
+            _lastClicked = key;
+            InvalidateVisual();
+            PositionClicked?.Invoke(new GuitarPosition(key.StringIdx, key.Fret));
+        }
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        _lastSlidPosition = null;
+        _dragVisitedPositions.Clear();
+        if (IsMouseCaptured) ReleaseMouseCapture();
+    }
+
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+        base.OnLostMouseCapture(e);
+        _lastSlidPosition = null;
+        _dragVisitedPositions.Clear();
     }
 }

@@ -4,9 +4,9 @@
         xmlns:controls="clr-namespace:NotePath.Controls"
         Title="NotePath"
         Width="1280"
-        Height="780"
+        Height="830"
         MinWidth="960"
-        MinHeight="620"
+        MinHeight="680"
         WindowStyle="None"
         ResizeMode="CanResize"
         Background="#0F1117"
@@ -30,6 +30,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="44"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- ЕДИНАЯ ВЕРХНЯЯ ПАНЕЛЬ -->
@@ -96,8 +97,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Панель статистики курса -->
-                    <Border Grid.Row="0" Background="#141824" BorderBrush="#232838" BorderThickness="0,0,0,1" Padding="18,12">
+                    <Border Grid.Row="0" Background="#141824" BorderBrush="#232838" BorderThickness="0,0,0,1" Padding="18,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -131,8 +131,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- Список модулей и уроков -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="18,14">
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="18,12">
                         <StackPanel x:Name="CourseModulesPanel" MaxWidth="1180"/>
                     </ScrollViewer>
                 </Grid>
@@ -144,7 +143,6 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Шапка урока + прогресс-бар -->
                     <Border Grid.Row="0" Background="#141824" BorderBrush="#232838" BorderThickness="0,0,0,1" Padding="16,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -165,10 +163,8 @@
                         </Grid>
                     </Border>
 
-                    <!-- Контент этапа (Теория или Упражнение) -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,16">
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,14">
                         <StackPanel MaxWidth="1060">
-                            <!-- Блок теории -->
                             <Border x:Name="PanelLessonTheory" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="10" Padding="20">
                                 <StackPanel>
                                     <TextBlock x:Name="TxtTheoryTitle" FontSize="18" FontWeight="Bold" Foreground="#F1F5F9" Margin="0,0,0,8"/>
@@ -181,7 +177,6 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Блок упражнения -->
                             <StackPanel x:Name="PanelLessonExercise" Visibility="Collapsed">
                                 <Border Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,12">
                                     <StackPanel>
@@ -193,23 +188,20 @@
                                             <Button Content="Прослушать задание" Style="{StaticResource AccentButton}" Click="OnReplayExerciseAudioClick"/>
                                         </StackPanel>
 
-                                        <!-- Варианты ответа для Quiz / EarRecognize -->
                                         <StackPanel x:Name="PanelQuizOptions" Margin="0,14,0,0" Visibility="Collapsed"/>
 
-                                        <!-- Интерактивное пианино внутри урока -->
                                         <StackPanel x:Name="PanelExercisePiano" Margin="0,14,0,0" Visibility="Collapsed">
                                             <TextBlock x:Name="TxtPianoExerciseStatus" FontSize="12.5" Foreground="#A5B4FC" Margin="0,0,0,8"/>
-                                            <controls:PianoControl x:Name="LessonPiano" Height="175"/>
+                                            <controls:PianoControl x:Name="LessonPiano" Height="165"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                                 <Button Content="Сбросить ввод" Style="{StaticResource DarkButton}" Click="OnResetExerciseInputClick" Margin="0,0,8,0"/>
                                                 <Button Content="Проверить" Style="{StaticResource AccentButton}" Click="OnCheckExerciseClick"/>
                                             </StackPanel>
                                         </StackPanel>
 
-                                        <!-- Интерактивный гриф гитары внутри урока -->
                                         <StackPanel x:Name="PanelExerciseGuitar" Margin="0,14,0,0" Visibility="Collapsed">
                                             <TextBlock x:Name="TxtGuitarExerciseStatus" FontSize="12.5" Foreground="#FDBA74" Margin="0,0,0,8"/>
-                                            <controls:GuitarFretboardControl x:Name="LessonGuitar" Height="215"/>
+                                            <controls:GuitarFretboardControl x:Name="LessonGuitar" Height="200"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                                 <Button Content="Очистить точки" Style="{StaticResource DarkButton}" Click="OnResetExerciseInputClick" Margin="0,0,8,0"/>
                                                 <Button Content="Проверить аппликатуру" Style="{StaticResource AccentButton}" Click="OnCheckExerciseClick"/>
@@ -218,7 +210,6 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Обратная связь -->
                                 <Border x:Name="PanelFeedback" Visibility="Collapsed" CornerRadius="8" Padding="14" BorderThickness="1">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -239,17 +230,17 @@
                 </Grid>
 
                 <!-- ВКЛАДКА 2: СВОБОДНОЕ ПИАНИНО -->
-                <Grid x:Name="ViewPiano" Visibility="Collapsed" Margin="18,14">
+                <Grid x:Name="ViewPiano" Visibility="Collapsed" Margin="18,12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                    <Border Grid.Row="0" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,9" Margin="0,0,0,10">
                         <WrapPanel VerticalAlignment="Center">
                             <TextBlock Text="Тембр:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                            <ComboBox x:Name="ComboPianoTimbre" Width="210" Margin="0,0,14,0" SelectionChanged="OnPianoTimbreChanged"/>
+                            <ComboBox x:Name="ComboPianoTimbre" Width="215" Margin="0,0,14,0" SelectionChanged="OnPianoTimbreChanged"/>
 
                             <TextBlock Text="Октава:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
                             <Button Content="-" Style="{StaticResource DarkButton}" Padding="9,4" Click="OnOctaveDownClick" Margin="0,0,4,0"/>
@@ -262,7 +253,7 @@
                         </WrapPanel>
                     </Border>
 
-                    <Border Grid.Row="1" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                    <Border Grid.Row="1" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,9" Margin="0,0,0,10">
                         <Grid>
                             <TextBlock x:Name="TxtPianoLiveInfo" Text="Играйте мышью или клавишами ПК (нижний ряд: Z–M, верхний: Q–I)"
                                        FontSize="13" Foreground="#CBD5E1" VerticalAlignment="Center"/>
@@ -270,37 +261,34 @@
                         </Grid>
                     </Border>
 
-                    <controls:PianoControl x:Name="FreePiano" Grid.Row="2" MinHeight="230"/>
+                    <controls:PianoControl x:Name="FreePiano" Grid.Row="2" MinHeight="205"/>
                 </Grid>
 
                 <!-- ВКЛАДКА 3: ГИТАРНЫЙ ГРИФ И КНОПОЧНАЯ ПАНЕЛЬ АККОРДОВ -->
-                <Grid x:Name="ViewGuitar" Visibility="Collapsed" Margin="18,14">
+                <Grid x:Name="ViewGuitar" Visibility="Collapsed" Margin="18,12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Верхняя панель тембра и управления -->
-                    <Border Grid.Row="0" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,9" Margin="0,0,0,10">
+                    <!-- Верхняя панель тембра и статуса -->
+                    <Border Grid.Row="0" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,0,0,8">
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Звучание гитары:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
+                                <TextBlock Text="Звучание:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
                                 <ComboBox x:Name="ComboGuitarTimbre" Width="215" Margin="0,0,14,0" SelectionChanged="OnGuitarTimbreChanged"/>
-                                <TextBlock x:Name="TxtGuitarLiveInfo" Text="Выберите аккорд ниже или кликайте по струнам и ладам на грифе."
+                                <TextBlock x:Name="TxtGuitarLiveInfo" Text="Выберите аккорд или проводите зажатой ЛКМ по струнам и ладам."
                                            FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center"/>
                             </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button Content="Сыграть бой" Style="{StaticResource AccentButton}" Click="OnStrumSelectedChordClick" Margin="0,0,8,0"/>
-                                <Button Content="Очистить гриф" Style="{StaticResource DarkButton}" Click="OnClearGuitarBoardClick"/>
-                            </StackPanel>
+                            <Button Content="Очистить гриф" HorizontalAlignment="Right" Style="{StaticResource DarkButton}" Click="OnClearGuitarBoardClick"/>
                         </Grid>
                     </Border>
 
                     <!-- Ряды кнопок аккордов: слева Мажорные и Минорные, справа Сложные -->
-                    <Border Grid.Row="1" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                    <Border Grid.Row="1" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,0,0,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -308,9 +296,8 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- Левый блок: ряд Мажорных + ряд Минорных -->
                             <StackPanel Grid.Column="0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                     <TextBlock Text="Мажор:" Width="56" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8"/>
                                     <StackPanel x:Name="PanelMajorChordButtons" Orientation="Horizontal"/>
                                 </StackPanel>
@@ -322,9 +309,8 @@
 
                             <Border Grid.Column="1" Width="1" Background="#252B3B" HorizontalAlignment="Center"/>
 
-                            <!-- Правый блок: сложные аккорды (7, maj7, sus, add9, dim) -->
                             <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,5">
                                     <TextBlock Text="Септ:" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,8,0"/>
                                     <StackPanel x:Name="PanelComplexChordsRow1" Orientation="Horizontal"/>
                                 </StackPanel>
@@ -337,9 +323,24 @@
                     </Border>
 
                     <!-- Интерактивный гитарный гриф -->
-                    <controls:GuitarFretboardControl x:Name="FreeGuitar" Grid.Row="2" MinHeight="255" VerticalAlignment="Top"/>
+                    <controls:GuitarFretboardControl x:Name="FreeGuitar" Grid.Row="2" MinHeight="210"/>
+
+                    <!-- Нижняя панель с кнопкой «Сыграть бой (Пробел)» -->
+                    <Border Grid.Row="3" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,8,0,0">
+                        <Grid>
+                            <TextBlock Text="Совет: зажмите ЛКМ и проведите по струнам для перебора/боя или нажмите Пробел."
+                                       FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                            <Button x:Name="BtnStrumBottom" Content="Сыграть бой (Пробел)" HorizontalAlignment="Right"
+                                    Style="{StaticResource AccentButton}" Padding="16,7" Click="OnStrumSelectedChordClick"/>
+                        </Grid>
+                    </Border>
                 </Grid>
             </Grid>
+
+            <!-- ПОСТОЯННЫЙ НОТНЫЙ СТАН СО СКРИПИЧНЫМ КЛЮЧОМ (ВСЕГДА ВИДИМ) -->
+            <Border Grid.Row="2" Padding="18,0,18,12">
+                <controls:TrebleStaffControl x:Name="GlobalTrebleStaff"/>
+            </Border>
         </Grid>
     </Border>
 </Window>
