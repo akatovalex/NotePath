@@ -273,32 +273,71 @@
                     <controls:PianoControl x:Name="FreePiano" Grid.Row="2" MinHeight="230"/>
                 </Grid>
 
-                <!-- ВКЛАДКА 3: ГИТАРНЫЙ ГРИФ И СПРАВОЧНИК АККОРДОВ -->
+                <!-- ВКЛАДКА 3: ГИТАРНЫЙ ГРИФ И КНОПОЧНАЯ ПАНЕЛЬ АККОРДОВ -->
                 <Grid x:Name="ViewGuitar" Visibility="Collapsed" Margin="18,14">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
-                        <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="Звучание гитары:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
-                            <ComboBox x:Name="ComboGuitarTimbre" Width="215" Margin="0,0,14,0" SelectionChanged="OnGuitarTimbreChanged"/>
+                    <!-- Верхняя панель тембра и управления -->
+                    <Border Grid.Row="0" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,9" Margin="0,0,0,10">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Звучание гитары:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="ComboGuitarTimbre" Width="215" Margin="0,0,14,0" SelectionChanged="OnGuitarTimbreChanged"/>
+                                <TextBlock x:Name="TxtGuitarLiveInfo" Text="Выберите аккорд ниже или кликайте по струнам и ладам на грифе."
+                                           FontSize="12.5" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                            </StackPanel>
 
-                            <TextBlock Text="Аккорд:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,8,0"/>
-                            <ComboBox x:Name="ComboGuitarChords" Width="175" Margin="0,0,10,0" SelectionChanged="OnGuitarChordSelected"/>
-                            <Button Content="Сыграть бой" Style="{StaticResource AccentButton}" Click="OnStrumSelectedChordClick" Margin="0,0,10,0"/>
-                            <Button Content="Очистить гриф" Style="{StaticResource DarkButton}" Click="OnClearGuitarBoardClick"/>
-                        </WrapPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Content="Сыграть бой" Style="{StaticResource AccentButton}" Click="OnStrumSelectedChordClick" Margin="0,0,8,0"/>
+                                <Button Content="Очистить гриф" Style="{StaticResource DarkButton}" Click="OnClearGuitarBoardClick"/>
+                            </StackPanel>
+                        </Grid>
                     </Border>
 
-                    <Border Grid.Row="1" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
-                        <TextBlock x:Name="TxtGuitarLiveInfo" Text="Кликайте по любым ладам и открытым струнам слева от порожка, чтобы услышать ноты."
-                                   FontSize="13" Foreground="#CBD5E1"/>
+                    <!-- Ряды кнопок аккордов: слева Мажорные и Минорные, справа Сложные -->
+                    <Border Grid.Row="1" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Левый блок: ряд Мажорных + ряд Минорных -->
+                            <StackPanel Grid.Column="0">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="Мажор:" Width="56" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                                    <StackPanel x:Name="PanelMajorChordButtons" Orientation="Horizontal"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Минор:" Width="56" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                                    <StackPanel x:Name="PanelMinorChordButtons" Orientation="Horizontal"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Border Grid.Column="1" Width="1" Background="#252B3B" HorizontalAlignment="Center"/>
+
+                            <!-- Правый блок: сложные аккорды (7, maj7, sus, add9, dim) -->
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
+                                    <TextBlock Text="Септ:" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,8,0"/>
+                                    <StackPanel x:Name="PanelComplexChordsRow1" Orientation="Horizontal"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock Text="Maj7 / Sus:" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,8,0"/>
+                                    <StackPanel x:Name="PanelComplexChordsRow2" Orientation="Horizontal"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
                     </Border>
 
-                    <controls:GuitarFretboardControl x:Name="FreeGuitar" Grid.Row="2" MinHeight="250" VerticalAlignment="Top"/>
+                    <!-- Интерактивный гитарный гриф -->
+                    <controls:GuitarFretboardControl x:Name="FreeGuitar" Grid.Row="2" MinHeight="255" VerticalAlignment="Top"/>
                 </Grid>
             </Grid>
         </Grid>

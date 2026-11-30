@@ -41,9 +41,8 @@ public static class CurriculumRegistry
 
     public static bool IsLessonUnlocked(int lessonId, HashSet<int> completedIds)
     {
-        if (lessonId <= 1) return true;
-        // Урок открыт, если пройден предыдущий (последовательный путь как в Duolingo)
-        return completedIds.Contains(lessonId - 1) || completedIds.Contains(lessonId);
+        // Все 120 уроков доступны сразу без обязательного последовательного прохождения
+        return lessonId >= 1 && lessonId <= TotalLessons;
     }
 
     public static LessonDefinition GetNextRecommendedLesson(HashSet<int> completedIds)

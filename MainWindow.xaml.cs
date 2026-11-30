@@ -38,12 +38,17 @@ public partial class MainWindow : Window
     private double _currentUiScale = 1.0;
     private CancellationTokenSource? _playbackCts;
 
+    // Состояние активного урока
     private LessonDefinition? _currentLesson;
     private int _currentExerciseIndex;
     private int _mistakesInLesson;
     private bool _exerciseLocked;
     private readonly List<int> _recordedPianoSequence = new();
     private readonly HashSet<int> _recordedPianoChord = new();
+
+    // Состояние кнопок аккордов на гитарной вкладке
+    private readonly List<(ChordDiagramPreset Preset, Button Btn)> _guitarChordButtons = new();
+    private ChordDiagramPreset? _selectedGuitarChord;
 
     public MainWindow()
     {
@@ -112,7 +117,7 @@ public partial class MainWindow : Window
     }
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ ИНСТРУМЕНТОВ И ВКЛАДОК
+    // ИНИЦИАЛИЗАЦИЯ ИНСТРУМЕНТОВ И КНОПОК АККОРДОВ
     // =========================================================================
     private void InitializeInstruments()
     {
@@ -157,11 +162,94 @@ public partial class MainWindow : Window
         }
         ComboPianoScaleType.SelectedIndex = 0;
 
+        BuildGuitarChordButtonRows();
+    }
+
+    private void BuildGuitarChordButtonRows()
+    {
+        PanelMajorChordButtons.Children.Clear();
+        PanelMinorChordButtons.Children.Clear();
+        PanelComplexChordsRow1.Children.Clear();
+        PanelComplexChordsRow2.Children.Clear();
+        _guitarChordButtons.Clear();
+
+        var complexList = MusicTheory.GuitarChordPresets
+            .Where(c => c.Category == "Сложные")
+            .ToList();
+        int complexSplit = (complexList.Count + 1) / 2;
+        int complexIndex = 0;
+
         foreach (var chord in MusicTheory.GuitarChordPresets)
         {
-            ComboGuitarChords.Items.Add($"{chord.Name} ({chord.Category})");
+            var btn = new Button
+            {
+                Content = chord.Name,
+                Style = (Style)FindResource("DarkButton"),
+                Padding = new Thickness(9, 4, 9, 4),
+                Margin = new Thickness(0, 0, 5, 0),
+                FontSize = 11.5,
+                MinWidth = chord.Category == "Сложные" ? 46 : 36
+            };
+
+            var capturedChord = chord;
+            btn.Click += (_, _) => SelectAndStrumGuitarChord(capturedChord);
+            _guitarChordButtons.Add((chord, btn));
+
+            if (chord.Category == "Мажорные")
+            {
+                PanelMajorChordButtons.Children.Add(btn);
+            }
+            else if (chord.Category == "Минорные")
+            {
+                PanelMinorChordButtons.Children.Add(btn);
+            }
+            else
+            {
+                if (complexIndex < complexSplit)
+                    PanelComplexChordsRow1.Children.Add(btn);
+                else
+                    PanelComplexChordsRow2.Children.Add(btn);
+                complexIndex++;
+            }
         }
-        ComboGuitarChords.SelectedIndex = 0;
+
+        // Подсвечиваем начальный аккорд Em без автопроигрывания при старте
+        var initial = MusicTheory.GuitarChordPresets.FirstOrDefault(c => c.Name == "Em");
+        if (initial != null)
+        {
+            ApplyGuitarChordSelection(initial, playStrum: false);
+        }
+    }
+
+    private void SelectAndStrumGuitarChord(ChordDiagramPreset chord)
+    {
+        ApplyGuitarChordSelection(chord, playStrum: true);
+    }
+
+    private void ApplyGuitarChordSelection(ChordDiagramPreset chord, bool playStrum)
+    {
+        _selectedGuitarChord = chord;
+        FreeGuitar.SetHighlightedShape(chord.GuitarShape, chord.MutedStrings);
+        TxtGuitarLiveInfo.Text = $"Аккорд {chord.Name} ({chord.Category}) — нажмите «Сыграть бой» или кликайте по струнам.";
+
+        foreach (var (preset, btn) in _guitarChordButtons)
+        {
+            bool isSelected = ReferenceEquals(preset, chord);
+            btn.Background = isSelected
+                ? new SolidColorBrush(Color.FromRgb(99, 102, 241))
+                : new SolidColorBrush(Color.FromRgb(29, 33, 46));
+            btn.BorderBrush = isSelected
+                ? new SolidColorBrush(Color.FromRgb(129, 140, 248))
+                : new SolidColorBrush(Color.FromRgb(42, 48, 66));
+            btn.Foreground = isSelected
+                ? Brushes.White
+                : new SolidColorBrush(Color.FromRgb(241, 245, 249));
+        }
+
+        if (playStrum)
+        {
+            PlayAudioSafe(chord.MidiNotes, asChord: true, GetSelectedGuitarTimbre());
+        }
     }
 
     private InstrumentTimbre GetSelectedPianoTimbre()
@@ -214,7 +302,7 @@ public partial class MainWindow : Window
     }
 
     // =========================================================================
-    // КУРС (120 УРОКОВ)
+    // КУРС (120 УРОКОВ — ВСЕ УРОКИ ОТКРЫТЫ ДЛЯ СВОБОДНОГО ЗАПУСКА)
     // =========================================================================
     private void RefreshCourseView()
     {
@@ -284,10 +372,9 @@ public partial class MainWindow : Window
             foreach (var lesson in mod.Lessons)
             {
                 bool completed = _settings.CompletedLessonIds.Contains(lesson.Id);
-                bool unlocked = CurriculumRegistry.IsLessonUnlocked(lesson.Id, _settings.CompletedLessonIds);
                 bool isNext = lesson.Id == nextLesson.Id;
 
-                var btn = BuildLessonTile(lesson, completed, unlocked, isNext, accentColor);
+                var btn = BuildLessonTile(lesson, completed, isNext, accentColor);
                 lessonsWrap.Children.Add(btn);
             }
 
@@ -297,7 +384,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private Button BuildLessonTile(LessonDefinition lesson, bool completed, bool unlocked, bool isNext, Color accent)
+    private Button BuildLessonTile(LessonDefinition lesson, bool completed, bool isNext, Color accent)
     {
         var borderColor = isNext
             ? accent
@@ -331,15 +418,15 @@ public partial class MainWindow : Window
             statusIcon.Data = Geometry.Parse("M 2,8 L 6,12 L 14,3");
             statusIcon.Stroke = new SolidColorBrush(Color.FromRgb(16, 185, 129));
         }
-        else if (!unlocked)
+        else if (isNext)
         {
-            statusIcon.Data = Geometry.Parse("M 4,7 L 12,7 L 12,14 L 4,14 Z M 5.5,7 L 5.5,4.5 A 2.5,2.5 0 0 1 10.5,4.5 L 10.5,7");
-            statusIcon.Stroke = new SolidColorBrush(Color.FromRgb(100, 116, 139));
+            statusIcon.Data = Geometry.Parse("M 4,2 L 12,8 L 4,14 Z");
+            statusIcon.Fill = new SolidColorBrush(accent);
         }
         else
         {
             statusIcon.Data = Geometry.Parse("M 4,2 L 12,8 L 4,14 Z");
-            statusIcon.Fill = new SolidColorBrush(accent);
+            statusIcon.Fill = new SolidColorBrush(Color.FromRgb(90, 102, 124));
         }
         Grid.SetColumn(statusIcon, 1);
         topRow.Children.Add(statusIcon);
@@ -350,7 +437,7 @@ public partial class MainWindow : Window
             Text = lesson.Title,
             FontSize = 12.5,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(unlocked ? Color.FromRgb(241, 245, 249) : Color.FromRgb(100, 116, 139)),
+            Foreground = new SolidColorBrush(Color.FromRgb(241, 245, 249)),
             TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(0, 4, 0, 2)
         });
@@ -371,7 +458,7 @@ public partial class MainWindow : Window
             BorderThickness = new Thickness(isNext ? 1.8 : 1),
             Padding = new Thickness(10, 8, 10, 8),
             Margin = new Thickness(0, 0, 8, 8),
-            IsEnabled = unlocked,
+            IsEnabled = true,
             Tag = lesson
         };
         btn.Click += (_, _) => OpenLesson(lesson);
@@ -820,28 +907,24 @@ public partial class MainWindow : Window
         FreePiano.ClearAllHighlights();
     }
 
-    private void OnGuitarChordSelected(object sender, SelectionChangedEventArgs e)
-    {
-        int idx = ComboGuitarChords.SelectedIndex;
-        if (idx < 0 || idx >= MusicTheory.GuitarChordPresets.Count) return;
-
-        var chord = MusicTheory.GuitarChordPresets[idx];
-        FreeGuitar.SetHighlightedShape(chord.GuitarShape, chord.MutedStrings);
-        TxtGuitarLiveInfo.Text = $"Аккорд {chord.Name} ({chord.Category}) — нажмите «Сыграть бой» или кликайте по струнам.";
-    }
-
     private void OnStrumSelectedChordClick(object sender, RoutedEventArgs e)
     {
-        int idx = ComboGuitarChords.SelectedIndex;
-        if (idx < 0 || idx >= MusicTheory.GuitarChordPresets.Count) return;
-
-        var chord = MusicTheory.GuitarChordPresets[idx];
-        PlayAudioSafe(chord.MidiNotes, asChord: true, GetSelectedGuitarTimbre());
+        if (_selectedGuitarChord != null)
+        {
+            PlayAudioSafe(_selectedGuitarChord.MidiNotes, asChord: true, GetSelectedGuitarTimbre());
+        }
     }
 
     private void OnClearGuitarBoardClick(object sender, RoutedEventArgs e)
     {
+        _selectedGuitarChord = null;
         FreeGuitar.ClearAll();
+        foreach (var (_, btn) in _guitarChordButtons)
+        {
+            btn.Background = new SolidColorBrush(Color.FromRgb(29, 33, 46));
+            btn.BorderBrush = new SolidColorBrush(Color.FromRgb(42, 48, 66));
+            btn.Foreground = new SolidColorBrush(Color.FromRgb(241, 245, 249));
+        }
         TxtGuitarLiveInfo.Text = "Гриф очищен.";
     }
 }

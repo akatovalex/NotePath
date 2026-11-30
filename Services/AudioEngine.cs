@@ -18,6 +18,56 @@ public sealed class AudioEngine : IDisposable
     private const uint WAVE_MAPPER = 0xFFFFFFFF;
     private const uint WHDR_DONE = 0x00000001;
 
+    private sealed class StringWaveguide
+    {
+        public readonly double[] Buffer;
+        public readonly int IntDelay;
+        public readonly double FracDelay;
+        public readonly double LoopGain;
+        public readonly double BrightnessBlend;
+        public int WriteIndex;
+        public double PrevOut;
+
+        public StringWaveguide(double frequency, double tauSeconds, double brightnessBlend, double[] excitation)
+        {
+            double exactPeriod = Math.Clamp(SampleRate / frequency, 16.0, 2040.0);
+            IntDelay = (int)Math.Floor(exactPeriod);
+            FracDelay = exactPeriod - IntDelay;
+            Buffer = new double[IntDelay + 2];
+
+            // Точный коэффициент потерь на 1 период: (LoopGain)^(f * t) = exp(-t / tau)
+            LoopGain = Math.Exp(-1.0 / (frequency * tauSeconds));
+            BrightnessBlend = brightnessBlend;
+
+            int copyLen = Math.Min(Buffer.Length, excitation.Length);
+            Array.Copy(excitation, Buffer, copyLen);
+        }
+
+        public double Tick(double dampingMultiplier)
+        {
+            int len = Buffer.Length;
+            int idxA = WriteIndex - IntDelay;
+            if (idxA < 0) idxA += len;
+            int idxB = idxA - 1;
+            if (idxB < 0) idxB += len;
+
+            // Дробная линейная интерполяция для идеального строя на всех ладах и октавах
+            double delayed = Buffer[idxA] * (1.0 - FracDelay) + Buffer[idxB] * FracDelay;
+
+            // Низкочастотный фильтр потерь струны + подмешивание предыдущего сэмпла
+            double filtered = delayed * (1.0 - BrightnessBlend) + PrevOut * BrightnessBlend;
+            PrevOut = filtered;
+
+            double nextSample = filtered * LoopGain * dampingMultiplier;
+            Buffer[WriteIndex] = nextSample;
+
+            WriteIndex++;
+            if (WriteIndex >= len) WriteIndex = 0;
+
+            return delayed;
+        }
+    }
+
     private sealed class SynthVoice
     {
         public int MidiNote;
@@ -33,12 +83,12 @@ public sealed class AudioEngine : IDisposable
         public bool IsMetronome;
         public bool IsActive = true;
 
-        // Линия задержки для физического моделирования струны (Karplus-Strong)
-        public double[]? DelayLine;
-        public int DelayIndex;
-        public double DampingFactor;
-        public double PrevFiltered;
-        public double BodyResonanceState;
+        // Волноводы физического моделирования (гитары и многострунные рояли)
+        public StringWaveguide[]? Strings;
+        public bool IgnoreNoteOff;
+        public double BodyFilterLow;
+        public double BodyFilterMid;
+        public double HammerImpulse;
     }
 
     private sealed class AudioBufferSlot
@@ -157,18 +207,66 @@ public sealed class AudioEngine : IDisposable
         if (!IsAvailable || _disposed) return;
 
         double freq = MusicTheory.MidiToFrequency(midiNote);
-        bool isPlucked = timbre is InstrumentTimbre.AcousticGuitar or InstrumentTimbre.NylonGuitar;
+        double vel = Math.Clamp(velocity, 0.1, 1.0);
+        double pitchNorm = Math.Clamp((midiNote - 36) / 52.0, 0.0, 1.0);
 
-        double[]? delayLine = null;
-        double damping = 0.996;
-        if (isPlucked)
+        StringWaveguide[]? waveguides = null;
+        bool ignoreNoteOff = false;
+        double hammerImpulse = 0.0;
+
+        if (timbre is InstrumentTimbre.AcousticGuitar or InstrumentTimbre.NylonGuitar)
         {
-            int len = Math.Clamp((int)Math.Round(SampleRate / freq), 16, 2048);
-            delayLine = BuildKarplusStrongExcitation(len, timbre == InstrumentTimbre.NylonGuitar);
-            double pitchNorm = Math.Clamp((midiNote - 40) / 44.0, 0.0, 1.0);
-            damping = timbre == InstrumentTimbre.NylonGuitar
-                ? 0.9968 - pitchNorm * 0.0022
-                : 0.9978 - pitchNorm * 0.0018;
+            bool isNylon = timbre == InstrumentTimbre.NylonGuitar;
+            int periodLen = Math.Clamp((int)Math.Ceiling(SampleRate / freq) + 2, 18, 2048);
+            var exc = BuildGuitarPluckExcitation(periodLen, isNylon, vel);
+
+            // Долгий естественный звон гитарных струн (3.4 с у стали, 2.5 с у нейлона)
+            double tau = isNylon
+                ? 2.65 - pitchNorm * 0.75
+                : 3.55 - pitchNorm * 0.95;
+            double blend = isNylon ? 0.34 : 0.18;
+
+            waveguides = new[] { new StringWaveguide(freq, tau, blend, exc) };
+            ignoreNoteOff = true;
+        }
+        else if (timbre is InstrumentTimbre.GrandPiano or InstrumentTimbre.UprightPiano)
+        {
+            bool isGrand = timbre == InstrumentTimbre.GrandPiano;
+            int periodLen = Math.Clamp((int)Math.Ceiling(SampleRate / freq) + 2, 18, 2048);
+
+            // Физическое время затухания струн рояля при открытых демпферах
+            double tau = isGrand
+                ? 4.6 - pitchNorm * 2.1
+                : 3.4 - pitchNorm * 1.6;
+            double blend = isGrand
+                ? 0.22 + pitchNorm * 0.14
+                : 0.32 + pitchNorm * 0.16;
+
+            var exc1 = BuildPianoHammerExcitation(periodLen, isGrand, vel, seedOffset: 1);
+            var exc2 = BuildPianoHammerExcitation(periodLen, isGrand, vel, seedOffset: 2);
+
+            if (isGrand)
+            {
+                // Концертный рояль: 3 струны в хоре с микро-расстройкой (-0.55 / 0 / +0.65 цента)
+                var exc3 = BuildPianoHammerExcitation(periodLen, true, vel, seedOffset: 3);
+                waveguides = new[]
+                {
+                    new StringWaveguide(freq * 0.99968, tau, blend, exc1),
+                    new StringWaveguide(freq, tau * 1.03, blend * 0.94, exc2),
+                    new StringWaveguide(freq * 1.00038, tau * 0.98, blend * 1.04, exc3)
+                };
+                hammerImpulse = 0.22 * vel;
+            }
+            else
+            {
+                // Кабинетное пианино: 2 струны в хоре с более тёплой расстройкой
+                waveguides = new[]
+                {
+                    new StringWaveguide(freq * 0.99935, tau, blend, exc1),
+                    new StringWaveguide(freq * 1.00072, tau * 0.97, blend * 1.05, exc2)
+                };
+                hammerImpulse = 0.28 * vel;
+            }
         }
 
         lock (_voiceLock)
@@ -191,24 +289,26 @@ public sealed class AudioEngine : IDisposable
             {
                 MidiNote = midiNote,
                 Frequency = freq,
-                Velocity = Math.Clamp(velocity, 0.1, 1.0),
+                Velocity = vel,
                 Timbre = timbre,
-                IsReleased = isPlucked,
-                DelayLine = delayLine,
-                DampingFactor = damping
+                Strings = waveguides,
+                IgnoreNoteOff = ignoreNoteOff,
+                HammerImpulse = hammerImpulse
             });
         }
     }
 
-    private static double[] BuildKarplusStrongExcitation(int length, bool isNylon)
+    private static double[] BuildGuitarPluckExcitation(int length, bool isNylon, double velocity)
     {
         var buf = new double[length];
         var rng = Random.Shared;
 
-        // Имитация щипка в точке ~1/5 длины струны + фильтрация жёсткости медиатора/пальца
+        // Точка щипка ~1/5 длины струны формирует естественную гребёнчатую фильтрацию обертонов
         int pickPos = Math.Max(2, length / 5);
         double lp = 0.0;
-        double smoothAlpha = isNylon ? 0.28 : 0.56;
+        double smoothAlpha = isNylon
+            ? Math.Clamp(0.24 + velocity * 0.14, 0.2, 0.45)
+            : Math.Clamp(0.46 + velocity * 0.24, 0.4, 0.78);
 
         for (int i = 0; i < length; i++)
         {
@@ -216,18 +316,53 @@ public sealed class AudioEngine : IDisposable
             double triangle = i < pickPos
                 ? (double)i / pickPos
                 : 1.0 - (double)(i - pickPos) / Math.Max(1, length - pickPos);
-            double raw = white * 0.65 + (triangle * 2.0 - 1.0) * 0.35;
+            double raw = white * 0.58 + (triangle * 2.0 - 1.0) * 0.42;
             lp += smoothAlpha * (raw - lp);
             buf[i] = lp;
         }
 
-        // Убираем постоянную составляющую (DC offset)
-        double mean = 0.0;
-        for (int i = 0; i < length; i++) mean += buf[i];
-        mean /= length;
-        for (int i = 0; i < length; i++) buf[i] -= mean;
-
+        RemoveDcOffset(buf);
         return buf;
+    }
+
+    private static double[] BuildPianoHammerExcitation(int length, bool isGrand, double velocity, int seedOffset)
+    {
+        var buf = new double[length];
+        var rng = Random.Shared;
+
+        // Точка удара молоточка рояля находится на ~1/7 длины струны (подавляет 7-й диссонантный обертон!)
+        int strikePoint = Math.Max(2, length / 7);
+        double lp = 0.0;
+        double feltBrightness = isGrand
+            ? Math.Clamp(0.32 + velocity * 0.30, 0.28, 0.68)
+            : Math.Clamp(0.22 + velocity * 0.22, 0.20, 0.48);
+
+        double phaseShift = seedOffset * 0.45;
+        for (int i = 0; i < length; i++)
+        {
+            double env = i < strikePoint
+                ? Math.Sin(Math.PI * 0.5 * i / strikePoint)
+                : Math.Exp(-(double)(i - strikePoint) / Math.Max(2.0, length * 0.35));
+
+            double harmonicSeed = Math.Sin(2.0 * Math.PI * i / length + phaseShift) * 0.55
+                                + Math.Sin(4.0 * Math.PI * i / length + phaseShift * 1.7) * 0.25
+                                + (rng.NextDouble() * 2.0 - 1.0) * 0.35;
+
+            double raw = harmonicSeed * env;
+            lp += feltBrightness * (raw - lp);
+            buf[i] = lp;
+        }
+
+        RemoveDcOffset(buf);
+        return buf;
+    }
+
+    private static void RemoveDcOffset(double[] buf)
+    {
+        double mean = 0.0;
+        for (int i = 0; i < buf.Length; i++) mean += buf[i];
+        mean /= buf.Length;
+        for (int i = 0; i < buf.Length; i++) buf[i] -= mean;
     }
 
     public void NoteOff(int midiNote)
@@ -238,7 +373,7 @@ public sealed class AudioEngine : IDisposable
         {
             foreach (var v in _voices)
             {
-                if (!v.IsMetronome && v.MidiNote == midiNote && !v.IsReleased)
+                if (!v.IsMetronome && !v.IgnoreNoteOff && v.MidiNote == midiNote && !v.IsReleased)
                 {
                     v.IsReleased = true;
                     v.ReleaseAge = 0;
@@ -285,17 +420,18 @@ public sealed class AudioEngine : IDisposable
         {
             if (asChord)
             {
-                int strumDelay = isGuitar ? 34 : 12;
+                int strumDelay = isGuitar ? 38 : 14;
                 for (int i = 0; i < midiNotes.Length; i++)
                 {
                     ct.ThrowIfCancellationRequested();
-                    NoteOn(midiNotes[i], timbre, 0.80);
+                    NoteOn(midiNotes[i], timbre, 0.82);
                     if (strumDelay > 0 && i < midiNotes.Length - 1)
                     {
                         await Task.Delay(strumDelay, ct);
                     }
                 }
-                await Task.Delay(950, ct);
+                // Даём аккорду естественно прозвучать 1.8 секунды перед отпусканием клавиш
+                await Task.Delay(1800, ct);
                 foreach (var n in midiNotes)
                 {
                     NoteOff(n);
@@ -325,7 +461,10 @@ public sealed class AudioEngine : IDisposable
         {
             foreach (var v in _voices)
             {
-                v.IsReleased = true;
+                if (!v.IgnoreNoteOff)
+                {
+                    v.IsReleased = true;
+                }
             }
         }
     }
@@ -388,7 +527,7 @@ public sealed class AudioEngine : IDisposable
                     }
                 }
 
-                double shaped = Math.Tanh(mix * vol * 0.58);
+                double shaped = Math.Tanh(mix * vol * 0.60);
                 short pcm = (short)Math.Clamp(shaped * 32767.0, short.MinValue, short.MaxValue);
 
                 int idx = frame * 2;
@@ -414,36 +553,63 @@ public sealed class AudioEngine : IDisposable
             return Math.Sin(v.Phase) * env * v.Velocity;
         }
 
-        // Физическая модель щипковой струны Karplus-Strong (Акустическая и Классическая гитара)
-        if (v.DelayLine != null)
+        // Физическое волноводное моделирование струн (Гитары и Рояли)
+        if (v.Strings != null)
         {
-            var line = v.DelayLine;
-            int idx = v.DelayIndex;
-            int nextIdx = (idx + 1) % line.Length;
+            double damperMul = 1.0;
+            double releaseEnv = 1.0;
 
-            double current = line[idx];
-            double next = line[nextIdx];
+            if (v.IsReleased && !v.IgnoreNoteOff)
+            {
+                v.ReleaseAge += dt;
+                // Плавное прижатие войлочных демпферов к струнам рояля
+                damperMul = 0.9965;
+                releaseEnv = Math.Exp(-v.ReleaseAge * 13.0);
+            }
 
-            // Низкочастотное демпфирование потерь на верхнем порожке и в воздухе
-            double blend = v.Timbre == InstrumentTimbre.NylonGuitar ? 0.58 : 0.48;
-            double avg = current * (1.0 - blend) + next * blend;
-            double filtered = (avg * 0.85 + v.PrevFiltered * 0.15) * v.DampingFactor;
-            v.PrevFiltered = filtered;
-            line[idx] = filtered;
-            v.DelayIndex = nextIdx;
+            double sum = 0.0;
+            for (int s = 0; s < v.Strings.Length; s++)
+            {
+                sum += v.Strings[s].Tick(damperMul);
+            }
+            sum /= Math.Sqrt(v.Strings.Length);
 
-            // Лёгкий резонанс корпуса гитары (~110-180 Гц)
-            v.BodyResonanceState += 0.032 * (current - v.BodyResonanceState);
-            double output = current * 0.88 + v.BodyResonanceState * 0.42;
+            double output;
+            if (v.Timbre is InstrumentTimbre.AcousticGuitar or InstrumentTimbre.NylonGuitar)
+            {
+                // Резонанс деревянного корпуса гитары (нижний воздушный + верхний дековый)
+                v.BodyFilterLow += 0.024 * (sum - v.BodyFilterLow);
+                v.BodyFilterMid += 0.075 * (sum - v.BodyFilterMid);
+                double body = v.BodyFilterLow * 0.45 + (v.BodyFilterMid - v.BodyFilterLow) * 0.25;
+                output = (sum * 0.92 + body) * 1.65;
+            }
+            else
+            {
+                // Резонанс деки рояля + мягкий стук войлочного молоточка в первые 15 мс
+                v.BodyFilterLow += 0.028 * (sum - v.BodyFilterLow);
+                v.BodyFilterMid += 0.090 * (sum - v.BodyFilterMid);
+                double soundboard = v.BodyFilterLow * 0.38 + (v.BodyFilterMid - v.BodyFilterLow) * 0.22;
 
-            if (v.AgeSeconds > 4.2 || (v.AgeSeconds > 0.35 && Math.Abs(output) < 0.0006))
+                double hammerThump = 0.0;
+                if (v.HammerImpulse > 0.0005 && v.AgeSeconds < 0.03)
+                {
+                    hammerThump = v.HammerImpulse * Math.Exp(-v.AgeSeconds * 160.0) * Math.Sin(twoPi * 145.0 * v.AgeSeconds);
+                }
+
+                output = (sum * 0.95 + soundboard + hammerThump) * releaseEnv * 1.55;
+            }
+
+            if ((v.IsReleased && !v.IgnoreNoteOff && releaseEnv < 0.0006) ||
+                v.AgeSeconds > 7.5 ||
+                (v.AgeSeconds > 0.5 && Math.Abs(output) < 0.0004))
             {
                 v.IsActive = false;
             }
 
-            return output * v.Velocity * 1.45;
+            return output * v.Velocity;
         }
 
+        // Синтезаторные и электромеханические тембры
         v.Phase += twoPi * v.Frequency * dt;
         if (v.Phase > twoPi * 1024.0) v.Phase -= twoPi * 1024.0;
 
@@ -451,35 +617,16 @@ public sealed class AudioEngine : IDisposable
         double decay;
         double wave;
         double releaseRate = 18.0;
+        double minActiveAge = 0.12;
 
         switch (v.Timbre)
         {
-            case InstrumentTimbre.UprightPiano:
-            {
-                // Кабинетное пианино: мягкая войлочная атака, тёплый унисон
-                v.PhaseDetuneUp += twoPi * (v.Frequency * 1.0011) * dt;
-                v.PhaseDetuneDown += twoPi * (v.Frequency * 0.9989) * dt;
-                if (v.PhaseDetuneUp > twoPi * 1024.0) v.PhaseDetuneUp -= twoPi * 1024.0;
-                if (v.PhaseDetuneDown > twoPi * 1024.0) v.PhaseDetuneDown -= twoPi * 1024.0;
-
-                attack = Math.Min(1.0, v.AgeSeconds / 0.008);
-                double pitchDecay = 1.25 + Math.Clamp((v.Frequency - 130.0) / 480.0, 0.0, 1.9);
-                decay = Math.Exp(-v.AgeSeconds * pitchDecay);
-
-                double unison = (Math.Sin(v.Phase) + 0.55 * Math.Sin(v.PhaseDetuneUp) + 0.55 * Math.Sin(v.PhaseDetuneDown)) * 0.48;
-                double h2 = Math.Sin(v.Phase * 2.001) * 0.26 * Math.Exp(-v.AgeSeconds * 2.8);
-                double h3 = Math.Sin(v.Phase * 3.003) * 0.11 * Math.Exp(-v.AgeSeconds * 6.0);
-                double feltThump = Math.Exp(-v.AgeSeconds * 110.0) * 0.14 * Math.Sin(v.Phase * 0.5);
-                wave = unison + h2 + h3 + feltThump;
-                break;
-            }
-
             case InstrumentTimbre.ElectricPiano:
             {
                 attack = Math.Min(1.0, v.AgeSeconds / 0.005);
-                decay = Math.Exp(-v.AgeSeconds * 1.35);
-                double tineBell = Math.Exp(-v.AgeSeconds * 16.0) * 0.30 * Math.Sin(v.Phase * 7.0);
-                double h2 = Math.Sin(v.Phase * 2.0) * 0.24 * Math.Exp(-v.AgeSeconds * 2.5);
+                decay = Math.Exp(-v.AgeSeconds * 1.15);
+                double tineBell = Math.Exp(-v.AgeSeconds * 15.0) * 0.30 * Math.Sin(v.Phase * 7.0);
+                double h2 = Math.Sin(v.Phase * 2.0) * 0.25 * Math.Exp(-v.AgeSeconds * 2.2);
                 double tremolo = 1.0 - 0.08 * (0.5 + 0.5 * Math.Sin(twoPi * 4.4 * v.AgeSeconds));
                 wave = (Math.Sin(v.Phase) * 0.85 + h2 + tineBell) * tremolo;
                 break;
@@ -487,41 +634,45 @@ public sealed class AudioEngine : IDisposable
 
             case InstrumentTimbre.CleanElectricGuitar:
             {
-                // Магнитный звукосниматель: плотная середина, плавный сустейн
                 attack = Math.Min(1.0, v.AgeSeconds / 0.004);
-                decay = Math.Exp(-v.AgeSeconds * 1.15);
-                double pickClick = Math.Exp(-v.AgeSeconds * 160.0) * 0.22 * Math.Sin(v.Phase * 5.2);
-                double h2 = Math.Sin(v.Phase * 2.0) * 0.38 * Math.Exp(-v.AgeSeconds * 2.2);
-                double h3 = Math.Sin(v.Phase * 3.0) * 0.18 * Math.Exp(-v.AgeSeconds * 4.0);
-                double h4 = Math.Sin(v.Phase * 4.0) * 0.07 * Math.Exp(-v.AgeSeconds * 7.0);
-                wave = Math.Sin(v.Phase) * 0.72 + h2 + h3 + h4 + pickClick;
-                releaseRate = 22.0;
+                decay = Math.Exp(-v.AgeSeconds * 0.72);
+                double pickClick = Math.Exp(-v.AgeSeconds * 150.0) * 0.22 * Math.Sin(v.Phase * 5.2);
+                double h2 = Math.Sin(v.Phase * 2.0) * 0.40 * Math.Exp(-v.AgeSeconds * 1.6);
+                double h3 = Math.Sin(v.Phase * 3.0) * 0.20 * Math.Exp(-v.AgeSeconds * 3.0);
+                double h4 = Math.Sin(v.Phase * 4.0) * 0.08 * Math.Exp(-v.AgeSeconds * 5.2);
+                wave = Math.Sin(v.Phase) * 0.74 + h2 + h3 + h4 + pickClick;
+                releaseRate = 16.0;
                 break;
             }
 
             case InstrumentTimbre.WarmSynthPad:
             {
-                // Аналоговый синт-пэд: медленная атака, широкий унисон и плавное затухание
-                v.PhaseDetuneUp += twoPi * (v.Frequency * 1.0032) * dt;
-                v.PhaseDetuneDown += twoPi * (v.Frequency * 0.9968) * dt;
+                // Аналоговый синт-пэд: три расстроенных осциллятора + тёплая фильтрация
+                v.PhaseDetuneUp += twoPi * (v.Frequency * 1.0038) * dt;
+                v.PhaseDetuneDown += twoPi * (v.Frequency * 0.9962) * dt;
                 if (v.PhaseDetuneUp > twoPi * 1024.0) v.PhaseDetuneUp -= twoPi * 1024.0;
                 if (v.PhaseDetuneDown > twoPi * 1024.0) v.PhaseDetuneDown -= twoPi * 1024.0;
 
-                attack = Math.Min(1.0, v.AgeSeconds / 0.095);
-                decay = Math.Exp(-v.AgeSeconds * 0.45);
-                double s1 = Math.Sin(v.Phase) + 0.22 * Math.Sin(v.Phase * 2.0) + 0.08 * Math.Sin(v.Phase * 3.0);
-                double s2 = Math.Sin(v.PhaseDetuneUp) + 0.18 * Math.Sin(v.PhaseDetuneUp * 2.0);
-                double s3 = Math.Sin(v.PhaseDetuneDown) + 0.18 * Math.Sin(v.PhaseDetuneDown * 2.0);
-                wave = (s1 + s2 + s3) * 0.34;
-                releaseRate = 4.5;
+                minActiveAge = 0.35; // Защита от отключения во время плавной атаки
+                attack = Math.Min(1.0, v.AgeSeconds / 0.11);
+                decay = Math.Exp(-v.AgeSeconds * 0.28);
+
+                double s1 = Math.Sin(v.Phase) + 0.30 * Math.Sin(v.Phase * 2.0) + 0.12 * Math.Sin(v.Phase * 3.0);
+                double s2 = Math.Sin(v.PhaseDetuneUp) + 0.24 * Math.Sin(v.PhaseDetuneUp * 2.0);
+                double s3 = Math.Sin(v.PhaseDetuneDown) + 0.24 * Math.Sin(v.PhaseDetuneDown * 2.0);
+                double sub = Math.Sin(v.Phase * 0.5) * 0.28;
+                double raw = (s1 + s2 + s3) * 0.34 + sub;
+
+                v.BodyFilterLow += 0.14 * (raw - v.BodyFilterLow);
+                wave = v.BodyFilterLow * 1.25;
+                releaseRate = 4.2;
                 break;
             }
 
-            case InstrumentTimbre.HammondOrgan:
+            default: // HammondOrgan
             {
-                // Электроорган (регистры 16' + 8' + 5 1/3' + 4' + 2 2/3')
                 attack = Math.Min(1.0, v.AgeSeconds / 0.003);
-                decay = Math.Exp(-v.AgeSeconds * 0.25);
+                decay = Math.Exp(-v.AgeSeconds * 0.20);
                 double keyClick = Math.Exp(-v.AgeSeconds * 220.0) * 0.20 * Math.Sin(v.Phase * 6.0);
                 double rotary = 1.0 - 0.06 * (0.5 + 0.5 * Math.Sin(twoPi * 6.2 * v.AgeSeconds));
                 wave = (Math.Sin(v.Phase * 0.5) * 0.35
@@ -529,33 +680,8 @@ public sealed class AudioEngine : IDisposable
                       + Math.Sin(v.Phase * 1.5) * 0.28
                       + Math.Sin(v.Phase * 2.0) * 0.40
                       + Math.Sin(v.Phase * 3.0) * 0.20
-                      + keyClick) * rotary * 0.72;
-                releaseRate = 28.0;
-                break;
-            }
-
-            default: // GrandPiano — концертный рояль с 3-струнным унисоном, негармоничностью и ударом молоточка
-            {
-                v.PhaseDetuneUp += twoPi * (v.Frequency * 1.0007) * dt;
-                v.PhaseDetuneDown += twoPi * (v.Frequency * 0.9993) * dt;
-                if (v.PhaseDetuneUp > twoPi * 1024.0) v.PhaseDetuneUp -= twoPi * 1024.0;
-                if (v.PhaseDetuneDown > twoPi * 1024.0) v.PhaseDetuneDown -= twoPi * 1024.0;
-
-                attack = Math.Min(1.0, v.AgeSeconds / 0.0035);
-                double pitchDecay = 0.95 + Math.Clamp((v.Frequency - 110.0) / 520.0, 0.0, 1.7);
-                // Двухфазное затухание струны рояля (быстрый спад атаки + долгий резонанс деки)
-                double promptDecay = Math.Exp(-v.AgeSeconds * (pitchDecay * 2.1)) * 0.45;
-                double sustainDecay = Math.Exp(-v.AgeSeconds * (pitchDecay * 0.72)) * 0.55;
-                decay = promptDecay + sustainDecay;
-
-                double fundamental = (Math.Sin(v.Phase) + 0.65 * Math.Sin(v.PhaseDetuneUp) + 0.65 * Math.Sin(v.PhaseDetuneDown)) * 0.44;
-                double h2 = Math.Sin(v.Phase * 2.0012) * 0.34 * Math.Exp(-v.AgeSeconds * 2.0);
-                double h3 = Math.Sin(v.Phase * 3.0036) * 0.20 * Math.Exp(-v.AgeSeconds * 3.8);
-                double h4 = Math.Sin(v.Phase * 4.0075) * 0.12 * Math.Exp(-v.AgeSeconds * 6.2);
-                double h5 = Math.Sin(v.Phase * 5.0130) * 0.06 * Math.Exp(-v.AgeSeconds * 9.5);
-                double hammer = Math.Exp(-v.AgeSeconds * 135.0) * 0.18 * Math.Sin(v.Phase * 2.5);
-
-                wave = fundamental + h2 + h3 + h4 + h5 + hammer;
+                      + keyClick) * rotary * 0.78;
+                releaseRate = 24.0;
                 break;
             }
         }
@@ -571,7 +697,7 @@ public sealed class AudioEngine : IDisposable
                 v.IsActive = false;
             }
         }
-        else if (envTotal < 0.0008 || v.AgeSeconds > 6.5)
+        else if ((v.AgeSeconds > minActiveAge && envTotal < 0.0008) || v.AgeSeconds > 7.5)
         {
             v.IsActive = false;
         }

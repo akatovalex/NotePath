@@ -174,84 +174,231 @@ public static class MusicTheory
 
     public static readonly List<ChordDiagramPreset> GuitarChordPresets = new()
     {
+        // --- МАЖОРНЫЕ ---
         new ChordDiagramPreset
         {
-            Name = "Em", Category = "Открытые",
-            MidiNotes = new[] { 40, 47, 52, 55, 59, 64 },
-            GuitarShape = new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,0) }
-        },
-        new ChordDiagramPreset
-        {
-            Name = "Am", Category = "Открытые",
-            MidiNotes = new[] { 45, 52, 57, 60, 64 },
-            MutedStrings = new[] { 0 },
-            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,0) }
-        },
-        new ChordDiagramPreset
-        {
-            Name = "C", Category = "Открытые",
+            Name = "C", Category = "Мажорные",
             MidiNotes = new[] { 48, 52, 55, 60, 64 },
             MutedStrings = new[] { 0 },
             GuitarShape = new[] { new GuitarPosition(1,3), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,1), new GuitarPosition(5,0) }
         },
         new ChordDiagramPreset
         {
-            Name = "G", Category = "Открытые",
-            MidiNotes = new[] { 43, 47, 50, 55, 59, 67 },
-            GuitarShape = new[] { new GuitarPosition(0,3), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,3) }
-        },
-        new ChordDiagramPreset
-        {
-            Name = "D", Category = "Открытые",
+            Name = "D", Category = "Мажорные",
             MidiNotes = new[] { 50, 57, 62, 66 },
             MutedStrings = new[] { 0, 1 },
             GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,2) }
         },
         new ChordDiagramPreset
         {
-            Name = "Dm", Category = "Открытые",
-            MidiNotes = new[] { 50, 57, 62, 65 },
-            MutedStrings = new[] { 0, 1 },
-            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,1) }
-        },
-        new ChordDiagramPreset
-        {
-            Name = "E", Category = "Открытые",
+            Name = "E", Category = "Мажорные",
             MidiNotes = new[] { 40, 47, 52, 56, 59, 64 },
             GuitarShape = new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,2), new GuitarPosition(3,1), new GuitarPosition(4,0), new GuitarPosition(5,0) }
         },
         new ChordDiagramPreset
         {
-            Name = "A", Category = "Открытые",
+            Name = "F", Category = "Мажорные",
+            MidiNotes = new[] { 41, 48, 53, 57, 60, 65 },
+            GuitarShape = new[] { new GuitarPosition(0,1), new GuitarPosition(1,3), new GuitarPosition(2,3), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,1) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "G", Category = "Мажорные",
+            MidiNotes = new[] { 43, 47, 50, 55, 59, 67 },
+            GuitarShape = new[] { new GuitarPosition(0,3), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,3) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "A", Category = "Мажорные",
             MidiNotes = new[] { 45, 52, 57, 61, 64 },
             MutedStrings = new[] { 0 },
             GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,2), new GuitarPosition(5,0) }
         },
         new ChordDiagramPreset
         {
-            Name = "F (баррэ)", Category = "Баррэ",
-            MidiNotes = new[] { 41, 48, 53, 57, 60, 65 },
-            GuitarShape = new[] { new GuitarPosition(0,1), new GuitarPosition(1,3), new GuitarPosition(2,3), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,1) }
+            Name = "B", Category = "Мажорные",
+            MidiNotes = new[] { 47, 54, 59, 63, 66 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,4), new GuitarPosition(3,4), new GuitarPosition(4,4), new GuitarPosition(5,2) }
+        },
+
+        // --- МИНОРНЫЕ ---
+        new ChordDiagramPreset
+        {
+            Name = "Cm", Category = "Минорные",
+            MidiNotes = new[] { 48, 55, 60, 63, 67 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,3), new GuitarPosition(2,5), new GuitarPosition(3,5), new GuitarPosition(4,4), new GuitarPosition(5,3) }
         },
         new ChordDiagramPreset
         {
-            Name = "Bm (баррэ)", Category = "Баррэ",
+            Name = "Dm", Category = "Минорные",
+            MidiNotes = new[] { 50, 57, 62, 65 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,1) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Em", Category = "Минорные",
+            MidiNotes = new[] { 40, 47, 52, 55, 59, 64 },
+            GuitarShape = new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Fm", Category = "Минорные",
+            MidiNotes = new[] { 41, 48, 53, 56, 60, 65 },
+            GuitarShape = new[] { new GuitarPosition(0,1), new GuitarPosition(1,3), new GuitarPosition(2,3), new GuitarPosition(3,1), new GuitarPosition(4,1), new GuitarPosition(5,1) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Gm", Category = "Минорные",
+            MidiNotes = new[] { 43, 50, 55, 58, 62, 67 },
+            GuitarShape = new[] { new GuitarPosition(0,3), new GuitarPosition(1,5), new GuitarPosition(2,5), new GuitarPosition(3,3), new GuitarPosition(4,3), new GuitarPosition(5,3) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Am", Category = "Минорные",
+            MidiNotes = new[] { 45, 52, 57, 60, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Bm", Category = "Минорные",
             MidiNotes = new[] { 47, 54, 59, 62, 66 },
             MutedStrings = new[] { 0 },
             GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,4), new GuitarPosition(3,4), new GuitarPosition(4,3), new GuitarPosition(5,2) }
         },
+
+        // --- СЛОЖНЫЕ И ДЖАЗОВЫЕ (Септаккорды, Maj7, Sus, Add9, Dim) ---
         new ChordDiagramPreset
         {
-            Name = "G7", Category = "Септаккорды",
+            Name = "C7", Category = "Сложные",
+            MidiNotes = new[] { 48, 52, 58, 60, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,3), new GuitarPosition(2,2), new GuitarPosition(3,3), new GuitarPosition(4,1), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "D7", Category = "Сложные",
+            MidiNotes = new[] { 50, 57, 60, 66 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,2) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "E7", Category = "Сложные",
+            MidiNotes = new[] { 40, 47, 50, 56, 59, 64 },
+            GuitarShape = new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,1), new GuitarPosition(4,0), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "G7", Category = "Сложные",
             MidiNotes = new[] { 43, 47, 50, 55, 59, 65 },
             GuitarShape = new[] { new GuitarPosition(0,3), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,1) }
         },
         new ChordDiagramPreset
         {
-            Name = "Cmaj7", Category = "Септаккорды",
+            Name = "A7", Category = "Сложные",
+            MidiNotes = new[] { 45, 52, 55, 61, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,2), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "B7", Category = "Сложные",
+            MidiNotes = new[] { 47, 51, 57, 59, 66 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,1), new GuitarPosition(3,2), new GuitarPosition(4,0), new GuitarPosition(5,2) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Am7", Category = "Сложные",
+            MidiNotes = new[] { 45, 52, 55, 60, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,1), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Em7", Category = "Сложные",
+            MidiNotes = new[] { 40, 47, 50, 55, 62, 64 },
+            GuitarShape = new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,3), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Dm7", Category = "Сложные",
+            MidiNotes = new[] { 50, 57, 60, 65 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,1) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Cmaj7", Category = "Сложные",
             MidiNotes = new[] { 48, 52, 55, 59, 64 },
             MutedStrings = new[] { 0 },
             GuitarShape = new[] { new GuitarPosition(1,3), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Fmaj7", Category = "Сложные",
+            MidiNotes = new[] { 53, 57, 60, 64 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,3), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Gmaj7", Category = "Сложные",
+            MidiNotes = new[] { 43, 47, 50, 55, 59, 66 },
+            GuitarShape = new[] { new GuitarPosition(0,3), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,2) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Amaj7", Category = "Сложные",
+            MidiNotes = new[] { 45, 52, 56, 61, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,1), new GuitarPosition(4,2), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Dsus2", Category = "Сложные",
+            MidiNotes = new[] { 50, 57, 62, 64 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Dsus4", Category = "Сложные",
+            MidiNotes = new[] { 50, 57, 62, 67 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,3) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Asus2", Category = "Сложные",
+            MidiNotes = new[] { 45, 52, 57, 59, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,0), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Asus4", Category = "Сложные",
+            MidiNotes = new[] { 45, 52, 57, 62, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Cadd9", Category = "Сложные",
+            MidiNotes = new[] { 48, 52, 55, 62, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,3), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,3), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Bdim", Category = "Сложные",
+            MidiNotes = new[] { 47, 53, 59, 62 },
+            MutedStrings = new[] { 0, 5 },
+            GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,3), new GuitarPosition(3,4), new GuitarPosition(4,3) }
         }
     };
 
