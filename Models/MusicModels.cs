@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace NotePath.Models;
+
+public enum InstrumentTimbre
+{
+    GrandPiano = 0,
+    ElectricPiano = 1,
+    AcousticGuitar = 2
+}
+
+public enum LessonTrack
+{
+    Theory,
+    Piano,
+    Guitar,
+    EarTraining
+}
+
+public enum ExerciseType
+{
+    Quiz,
+    PlayPianoNotes,
+    PlayPianoChord,
+    EarRecognize,
+    GuitarFretboard
+}
+
+public sealed class GuitarPosition
+{
+    /// <summary>Номер струны: 0 = 6-я (нижняя E2), 5 = 1-я (верхняя E4).</summary>
+    public int StringIndex { get; init; }
+    /// <summary>Лад: 0 = открытая струна, 1..12 = прижатый лад.</summary>
+    public int Fret { get; init; }
+
+    public GuitarPosition(int stringIndex, int fret)
+    {
+        StringIndex = stringIndex;
+        Fret = fret;
+    }
+
+    public int MidiNote => MusicTheory.GuitarOpenStrings[StringIndex] + Fret;
+}
+
+public sealed class LessonExercise
+{
+    public ExerciseType Type { get; init; }
+    public string Prompt { get; init; } = string.Empty;
+    public string Hint { get; init; } = string.Empty;
+    public string Explanation { get; init; } = string.Empty;
+
+    // Для Quiz и EarRecognize
+    public string[] Options { get; init; } = Array.Empty<string>();
+    public int CorrectOptionIndex { get; init; }
+
+    // Для проигрывания аудио-примера (EarRecognize) или целевых нот (PlayPianoNotes / PlayPianoChord)
+    public int[] TargetMidiNotes { get; init; } = Array.Empty<int>();
+    public bool PlayAsChord { get; init; }
+    public InstrumentTimbre AudioTimbre { get; init; } = InstrumentTimbre.GrandPiano;
+
+    // Для GuitarFretboard (ожидаемые точки на грифе)
+    public GuitarPosition[] TargetGuitarPositions { get; init; } = Array.Empty<GuitarPosition>();
+}
+
+public sealed class LessonDefinition
+{
+    public int Id { get; init; }
+    public int ModuleId { get; init; }
+    public string Title { get; init; } = string.Empty;
+    public string Subtitle { get; init; } = string.Empty;
+    public LessonTrack Track { get; init; }
+    public int XpReward { get; init; } = 25;
+    public string TheoryMarkdown { get; init; } = string.Empty;
+    public int[] DemoMidiNotes { get; init; } = Array.Empty<int>();
+    public bool DemoAsChord { get; init; }
+    public InstrumentTimbre DemoTimbre { get; init; } = InstrumentTimbre.GrandPiano;
+    public GuitarPosition[] DemoGuitarShape { get; init; } = Array.Empty<GuitarPosition>();
+    public List<LessonExercise> Exercises { get; init; } = new();
+}
+
+public sealed class ModuleDefinition
+{
+    public int Id { get; init; }
+    public string Title { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public string AccentHex { get; init; } = "#6366F1";
+    public List<LessonDefinition> Lessons { get; init; } = new();
+}
+
+public sealed class ChordDiagramPreset
+{
+    public string Name { get; init; } = string.Empty;
+    public string Category { get; init; } = string.Empty;
+    public int[] MidiNotes { get; init; } = Array.Empty<int>();
+    public GuitarPosition[] GuitarShape { get; init; } = Array.Empty<GuitarPosition>();
+    public int[] MutedStrings { get; init; } = Array.Empty<int>();
+}
+
+public static class MusicTheory
+{
+    public static readonly string[] NoteNamesSharp =
+        { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+
+    public static readonly string[] NoteNamesRu =
+        { "До", "До#", "Ре", "Ре#", "Ми", "Фа", "Фа#", "Соль", "Соль#", "Ля", "Ля#", "Си" };
+
+    /// <summary>Стандартный строй гитары: 6-я (E2=40), 5-я (A2=45), 4-я (D3=50), 3-я (G3=55), 2-я (B3=59), 1-я (E4=64).</summary>
+    public static readonly int[] GuitarOpenStrings = { 40, 45, 50, 55, 59, 64 };
+    public static readonly string[] GuitarStringNames = { "E2", "A2", "D3", "G3", "B3", "E4" };
+
+    public static double MidiToFrequency(int midiNote)
+    {
+        return 440.0 * Math.Pow(2.0, (midiNote - 69) / 12.0);
+    }
+
+    public static string MidiToName(int midiNote, bool includeOctave = true)
+    {
+        int pc = ((midiNote % 12) + 12) % 12;
+        int octave = (midiNote / 12) - 1;
+        return includeOctave ? $"{NoteNamesSharp[pc]}{octave}" : NoteNamesSharp[pc];
+    }
+
+    public static string MidiToRuName(int midiNote)
+    {
+        int pc = ((midiNote % 12) + 12) % 12;
+        return NoteNamesRu[pc];
+    }
+
+    public static bool IsBlackKey(int midiNote)
+    {
+        int pc = ((midiNote % 12) + 12) % 12;
+        return pc is 1 or 3 or 6 or 8 or 10;
+    }
+
+    public static int[] BuildScale(int rootMidi, int[] intervals)
+    {
+        var result = new int[intervals.Length];
+        for (int i = 0; i < intervals.Length; i++)
+        {
+            result[i] = rootMidi + intervals[i];
+        }
+        return result;
+    }
+
+    public static readonly Dictionary<string, int[]> ScaleIntervals = new()
+    {
+        ["Мажор (Ионийский)"] = new[] { 0, 2, 4, 5, 7, 9, 11, 12 },
+        ["Натуральный минор (Эолийский)"] = new[] { 0, 2, 3, 5, 7, 8, 10, 12 },
+        ["Гармонический минор"] = new[] { 0, 2, 3, 5, 7, 8, 11, 12 },
+        ["Минорная пентатоника"] = new[] { 0, 3, 5, 7, 10, 12 },
+        ["Мажорная пентатоника"] = new[] { 0, 2, 4, 7, 9, 12 },
+        ["Блюзовая гамма"] = new[] { 0, 3, 5, 6, 7, 10, 12 },
+        ["Дорийский лад"] = new[] { 0, 2, 3, 5, 7, 9, 10, 12 },
+        ["Фригийский лад"] = new[] { 0, 1, 3, 5, 7, 8, 10, 12 },
+        ["Лидийский лад"] = new[] { 0, 2, 4, 6, 7, 9, 11, 12 },
+        ["Миксолидийский лад"] = new[] { 0, 2, 4, 5, 7, 9, 10, 12 }
+    };
+
+    public static readonly List<ChordDiagramPreset> GuitarChordPresets = new()
+    {
+        new ChordDiagramPreset
+        {
+            Name = "Em", Category = "Открытые",
+            MidiNotes = new[] { 40, 47, 52, 55, 59, 64 },
+            GuitarShape = new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Am", Category = "Открытые",
+            MidiNotes = new[] { 45, 52, 57, 60, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "C", Category = "Открытые",
+            MidiNotes = new[] { 48, 52, 55, 60, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,3), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,1), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "G", Category = "Открытые",
+            MidiNotes = new[] { 43, 47, 50, 55, 59, 67 },
+            GuitarShape = new[] { new GuitarPosition(0,3), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,3) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "D", Category = "Открытые",
+            MidiNotes = new[] { 50, 57, 62, 66 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,2) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Dm", Category = "Открытые",
+            MidiNotes = new[] { 50, 57, 62, 65 },
+            MutedStrings = new[] { 0, 1 },
+            GuitarShape = new[] { new GuitarPosition(2,0), new GuitarPosition(3,2), new GuitarPosition(4,3), new GuitarPosition(5,1) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "E", Category = "Открытые",
+            MidiNotes = new[] { 40, 47, 52, 56, 59, 64 },
+            GuitarShape = new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,2), new GuitarPosition(3,1), new GuitarPosition(4,0), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "A", Category = "Открытые",
+            MidiNotes = new[] { 45, 52, 57, 61, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,2), new GuitarPosition(5,0) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "F (баррэ)", Category = "Баррэ",
+            MidiNotes = new[] { 41, 48, 53, 57, 60, 65 },
+            GuitarShape = new[] { new GuitarPosition(0,1), new GuitarPosition(1,3), new GuitarPosition(2,3), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,1) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Bm (баррэ)", Category = "Баррэ",
+            MidiNotes = new[] { 47, 54, 59, 62, 66 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,4), new GuitarPosition(3,4), new GuitarPosition(4,3), new GuitarPosition(5,2) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "G7", Category = "Септаккорды",
+            MidiNotes = new[] { 43, 47, 50, 55, 59, 65 },
+            GuitarShape = new[] { new GuitarPosition(0,3), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,1) }
+        },
+        new ChordDiagramPreset
+        {
+            Name = "Cmaj7", Category = "Септаккорды",
+            MidiNotes = new[] { 48, 52, 55, 59, 64 },
+            MutedStrings = new[] { 0 },
+            GuitarShape = new[] { new GuitarPosition(1,3), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,0) }
+        }
+    };
+
+    public static bool SamePitchClasses(IEnumerable<int> played, IEnumerable<int> expected)
+    {
+        var a = new HashSet<int>(played.Select(n => ((n % 12) + 12) % 12));
+        var b = new HashSet<int>(expected.Select(n => ((n % 12) + 12) % 12));
+        return a.SetEquals(b);
+    }
+}
