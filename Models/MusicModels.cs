@@ -128,15 +128,19 @@ public static class MusicTheory
     public static readonly int[] GuitarOpenStrings = { 40, 45, 50, 55, 59, 64 };
     public static readonly string[] GuitarStringNames = { "E2", "A2", "D3", "G3", "B3", "E4" };
 
-    /// <summary>Сетка клавиш левой руки [StringIndex 0..5, Row 0..3].</summary>
+    /// <summary>
+    /// Раскладка ладов левой руки [StringIndex 0..5, FretOffset 0..6]:
+    /// 1-я струна (5): M..Z (1–7), 2-я (4): J..A (1–7), 3-я (3): U..Q (1–7),
+    /// 4-я (2): 7..1 (1–7), 5-я (1): F5..F1 (1–5), 6-я (0): открытая.
+    /// </summary>
     public static readonly string[,] GuitarKeyboardGridLabels =
     {
-        { "1", "Q", "A", "Z" },
-        { "2", "W", "S", "X" },
-        { "3", "E", "D", "C" },
-        { "4", "R", "F", "V" },
-        { "5", "T", "G", "B" },
-        { "6", "Y", "H", "N" }
+        { "",   "",   "",   "",   "",   "",   ""  }, // 6-я (E2)
+        { "F5", "F4", "F3", "F2", "F1", "",   ""  }, // 5-я (A2)
+        { "7",  "6",  "5",  "4",  "3",  "2",  "1" }, // 4-я (D3)
+        { "U",  "Y",  "T",  "R",  "E",  "W",  "Q" }, // 3-я (G3)
+        { "J",  "H",  "G",  "F",  "D",  "S",  "A" }, // 2-я (B3)
+        { "M",  "N",  "B",  "V",  "C",  "X",  "Z" }  // 1-я (E4)
     };
 
     private static readonly (string Suffix, int[] Intervals, bool AllowOmittedFifth)[] ChordTemplates =
@@ -199,7 +203,6 @@ public static class MusicTheory
             return $"{NoteNamesSharp[bassPc]} (унисон)";
         }
 
-        // Проверяем кандидатов на тонику: сначала басовую ноту, затем остальные звуки аккорда
         var candidateRoots = new List<int> { bassPc };
         foreach (int pc in pitchClasses)
         {
@@ -247,7 +250,6 @@ public static class MusicTheory
             return bestName;
         }
 
-        // Если набор нот нестандартный (кластер/интервал), выводим состав ступеней от баса
         var noteList = pitchClasses.Select(pc => NoteNamesSharp[pc]);
         return $"Созвучие ({string.Join("–", noteList)})";
     }

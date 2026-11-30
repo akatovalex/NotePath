@@ -262,7 +262,7 @@
                     <controls:PianoControl x:Name="FreePiano" Grid.Row="2" MinHeight="205"/>
                 </Grid>
 
-                <!-- ВКЛАДКА 3: ГИТАРНЫЙ ГРИФ, «ВЕРТИКАЛЬНЫЕ СТРУНЫ» И ПАНЕЛЬ АККОРДОВ -->
+<!-- ВКЛАДКА 3: ГИТАРНЫЙ ГРИФ, РУЧНОЕ ЗАЖАТИЕ И ПАНЕЛЬ АККОРДОВ -->
                 <Grid x:Name="ViewGuitar" Visibility="Collapsed" Margin="18,12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -280,7 +280,7 @@
 
                                 <TextBlock Text="Позиция:" VerticalAlignment="Center" Foreground="#94A3B8" Margin="0,0,6,0"/>
                                 <Button Content="-" Style="{StaticResource DarkButton}" Padding="8,4" ToolTip="Сдвинуть позицию на лад ниже" Click="OnBaseFretDownClick" Margin="0,0,4,0"/>
-                                <TextBlock x:Name="TxtBaseFretLabel" Text="Лады 1–4" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="4,0"/>
+                                <TextBlock x:Name="TxtBaseFretLabel" Text="Лады 1–7" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#E2E8F0" Margin="4,0"/>
                                 <Button Content="+" Style="{StaticResource DarkButton}" Padding="8,4" ToolTip="Сдвинуть позицию на лад выше" Click="OnBaseFretUpClick" Margin="4,0,14,0"/>
 
                                 <Button x:Name="BtnManualChordMode" Content="Ручное зажатие аккордов" Style="{StaticResource DarkButton}"
@@ -340,7 +340,7 @@
                     <Border Grid.Row="3" Background="#161922" BorderBrush="#252B3B" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,8,0,0">
                         <Grid>
                             <TextBlock x:Name="TxtGuitarLiveInfo"
-                                       Text="Гриф: 1–6 / Q–Y / A–H / Z–N  |  Бой: Вниз / Вверх / Пробел  |  Перебор (6→1): Num0–2, 7–9 или R-Alt . / P [ ]"
+                                       Text="Лады (1→7): 1-я M–Z | 2-я J–A | 3-я U–Q | 4-я 7–1 | 5-я F5–F1   •   Щипки (6→1): Num0, Num1, Num2, Num9, Num8, Num7"
                                        FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
                             <Button x:Name="BtnStrumBottom" Content="Сыграть бой (Пробел)" HorizontalAlignment="Right"
                                     Style="{StaticResource AccentButton}" Padding="16,7" Click="OnStrumSelectedChordClick"/>

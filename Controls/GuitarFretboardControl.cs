@@ -66,7 +66,7 @@ public sealed class GuitarFretboardControl : FrameworkElement
         get => _baseFret;
         set
         {
-            int clamped = Math.Clamp(value, 0, 8);
+            int clamped = Math.Clamp(value, 0, 5);
             if (_baseFret != clamped)
             {
                 _baseFret = clamped;
@@ -134,9 +134,6 @@ public sealed class GuitarFretboardControl : FrameworkElement
         InvalidateVisual();
     }
 
-    /// <summary>
-    /// Отображает текущее ручное зажатие с клавиатуры: зажатые лады (индиго) и активные открытые струны (изумрудные).
-    /// </summary>
     public void SetManualGripState(IEnumerable<(int StringIndex, int Fret, bool IsPressed)> activeStrings)
     {
         _highlightedPositions.Clear();
@@ -213,14 +210,14 @@ public sealed class GuitarFretboardControl : FrameworkElement
             new Rect(LeftMargin, TopMargin - 8, boardW, boardH + 16),
             4, 4);
 
-        // Подсветка активной 4-ладовой зоны клавиатуры (BaseFret + 1 .. BaseFret + 4)
+        // Подсветка активной 7-ладовой зоны клавиатуры (BaseFret + 1 .. BaseFret + 7)
         if (_showKeyboardZone)
         {
             double zoneLeft = LeftMargin + _baseFret * fretW;
-            double zoneWidth = Math.Min(4 * fretW, LeftMargin + boardW - zoneLeft);
+            double zoneWidth = Math.Min(7 * fretW, LeftMargin + boardW - zoneLeft);
             dc.DrawRoundedRectangle(
-                new SolidColorBrush(Color.FromArgb(24, 99, 102, 241)),
-                new Pen(new SolidColorBrush(Color.FromArgb(95, 129, 140, 248)), 1.2),
+                new SolidColorBrush(Color.FromArgb(22, 99, 102, 241)),
+                new Pen(new SolidColorBrush(Color.FromArgb(90, 129, 140, 248)), 1.2),
                 new Rect(zoneLeft + 1, TopMargin - 7, Math.Max(4, zoneWidth - 2), boardH + 14),
                 4, 4);
         }
@@ -247,7 +244,7 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
             if (f > 0)
             {
-                bool inZone = _showKeyboardZone && f >= _baseFret + 1 && f <= _baseFret + 4;
+                bool inZone = _showKeyboardZone && f >= _baseFret + 1 && f <= _baseFret + 7;
                 var numBrush = inZone
                     ? new SolidColorBrush(Color.FromRgb(165, 180, 252))
                     : (f is 3 or 5 or 7 or 9 or 12)
@@ -258,7 +255,6 @@ public sealed class GuitarFretboardControl : FrameworkElement
             }
         }
 
-        // Отрисовка струн
         for (int s = 0; s < StringCount; s++)
         {
             double y = GetStringY(s, boardH);
@@ -284,35 +280,35 @@ public sealed class GuitarFretboardControl : FrameworkElement
             }
         }
 
-        // Подсказки клавиш сетки 6x4 (1..6 / Q..Y / A..H / Z..N) в активной зоне
+        // Подсказки клавиш раскладки (M..Z, J..A, U..Q, 7..1, F5..F1)
         if (_showKeyboardZone)
         {
             var hintBrush = new SolidColorBrush(Color.FromArgb(145, 165, 180, 252));
             for (int s = 0; s < StringCount; s++)
             {
                 double y = GetStringY(s, boardH);
-                for (int r = 0; r < 4; r++)
+                for (int r = 0; r < 7; r++)
                 {
+                    string keyLabel = MusicTheory.GuitarKeyboardGridLabels[s, r];
+                    if (string.IsNullOrEmpty(keyLabel)) continue;
+
                     int fret = _baseFret + r + 1;
                     if (fret > FretCount) continue;
                     if (_highlightedPositions.Contains((s, fret)) || _openActivePositions.Contains((s, fret))) continue;
 
                     double x = LeftMargin + (fret - 0.5) * fretW;
-                    string keyLabel = MusicTheory.GuitarKeyboardGridLabels[s, r];
                     var ft = new FormattedText(keyLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 9, hintBrush, dpi);
                     dc.DrawText(ft, new Point(x - ft.Width * 0.5, y - ft.Height * 0.5));
                 }
             }
         }
 
-        // Открытые активные струны в ручном режиме (изумрудные кружки)
         foreach (var (s, f) in _openActivePositions)
         {
             if (_highlightedPositions.Contains((s, f))) continue;
             DrawMarker(dc, s, f, boardW, boardH, fretW, Color.FromRgb(16, 185, 129), boldFont, dpi);
         }
 
-        // Зажатые лады / точки аккорда (индиго)
         foreach (var (s, f) in _highlightedPositions)
         {
             if (_selectedPositions.Contains((s, f))) continue;

@@ -43,6 +43,7 @@ public sealed class PianoControl : FrameworkElement
             if (_startMidi != clamped)
             {
                 _startMidi = clamped;
+                ReleaseAllNotes();
                 RebuildLayout();
                 InvalidateVisual();
             }
@@ -58,6 +59,7 @@ public sealed class PianoControl : FrameworkElement
             if (_endMidi != clamped)
             {
                 _endMidi = clamped;
+                ReleaseAllNotes();
                 RebuildLayout();
                 InvalidateVisual();
             }
@@ -96,10 +98,15 @@ public sealed class PianoControl : FrameworkElement
         Cursor = Cursors.Hand;
         SnapsToDevicePixels = true;
         MinHeight = 148;
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible) ReleaseAllNotes();
+        };
     }
 
     public void SetOctaveRange(int baseOctave, int octaveCount = 3)
     {
+        ReleaseAllNotes();
         int start = (Math.Clamp(baseOctave, 1, 5) + 1) * 12;
         int end = start + Math.Clamp(octaveCount, 2, 4) * 12;
         _startMidi = start;
@@ -165,6 +172,7 @@ public sealed class PianoControl : FrameworkElement
         }
         _pressedNotes.Clear();
         _mouseCapturedNote = null;
+        if (IsMouseCaptured) ReleaseMouseCapture();
         InvalidateVisual();
     }
 
@@ -244,7 +252,6 @@ public sealed class PianoControl : FrameworkElement
         var whiteBorderPen = new Pen(new SolidColorBrush(Color.FromRgb(30, 34, 44)), 1.0);
         var blackBorderPen = new Pen(new SolidColorBrush(Color.FromRgb(10, 12, 16)), 1.0);
 
-        // 1. Белые клавиши (без сплошной перекраски при подсветке гаммы — только цветной кружок)
         foreach (var k in _keys)
         {
             if (k.IsBlack) continue;
@@ -261,7 +268,6 @@ public sealed class PianoControl : FrameworkElement
             var rect = new Rect(k.Bounds.X + 0.5, k.Bounds.Y + 1, Math.Max(2, k.Bounds.Width - 1), Math.Max(4, k.Bounds.Height - 2));
             dc.DrawRoundedRectangle(fill, whiteBorderPen, rect, 3, 3);
 
-            // Цветной кружок-индикатор для гаммы или целевой ноты урока
             if (isTarget || isHighlight)
             {
                 Brush dotBrush = isTarget
@@ -297,7 +303,6 @@ public sealed class PianoControl : FrameworkElement
             }
         }
 
-        // 2. Чёрные клавиши (также с аккуратным цветным кружком вместо перекрашивания)
         foreach (var k in _keys)
         {
             if (!k.IsBlack) continue;
@@ -358,6 +363,7 @@ public sealed class PianoControl : FrameworkElement
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
+        ReleaseMouseKey();
         CaptureMouse();
         int? note = HitTestNote(e.GetPosition(this));
         if (note.HasValue)
@@ -374,7 +380,17 @@ public sealed class PianoControl : FrameworkElement
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        if (!IsMouseCaptured || e.LeftButton != MouseButtonState.Pressed) return;
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            if (_mouseCapturedNote.HasValue)
+            {
+                ReleaseMouseKey();
+                if (IsMouseCaptured) ReleaseMouseCapture();
+            }
+            return;
+        }
+
+        if (!IsMouseCaptured) return;
 
         int? note = HitTestNote(e.GetPosition(this));
         if (note != _mouseCapturedNote)

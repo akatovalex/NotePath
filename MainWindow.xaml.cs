@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private readonly AppSettings _settings = SettingsService.Load();
     private readonly DispatcherTimer _metronomeTimer = new();
     private readonly HashSet<Key> _heldKeys = new();
+    private readonly Dictionary<Key, int> _heldPianoNotes = new();
 
     // Клавиши пианино
     private readonly Dictionary<Key, int> _keyToOffset = new()
@@ -33,35 +34,42 @@ public partial class MainWindow : Window
         [Key.D7] = 22, [Key.U] = 23, [Key.I] = 24
     };
 
-    // Схема «Вертикальные струны» (6 столбцов = струны 6..1 [0..5], 4 ряда = лады 1..4)
-    private readonly Dictionary<Key, (int StringIndex, int RowIndex)> _guitarGridKeyMap = new()
+    // Раскладка ладов гитары: (StringIndex 0..5, FretOffset 0..6 -> BaseFret + 1 .. BaseFret + 7)
+    private readonly Dictionary<Key, (int StringIndex, int FretOffset)> _guitarFretKeyMap = new()
     {
-        // 6-я струна (E2, index 0): 1, Q, A, Z
-        [Key.D1] = (0, 0), [Key.Q] = (0, 1), [Key.A] = (0, 2), [Key.Z] = (0, 3),
-        // 5-я струна (A2, index 1): 2, W, S, X
-        [Key.D2] = (1, 0), [Key.W] = (1, 1), [Key.S] = (1, 2), [Key.X] = (1, 3),
-        // 4-я струна (D3, index 2): 3, E, D, C
-        [Key.D3] = (2, 0), [Key.E] = (2, 1), [Key.D] = (2, 2), [Key.C] = (2, 3),
-        // 3-я струна (G3, index 3): 4, R, F, V
-        [Key.D4] = (3, 0), [Key.R] = (3, 1), [Key.F] = (3, 2), [Key.V] = (3, 3),
-        // 2-я струна (B3, index 4): 5, T, G, B
-        [Key.D5] = (4, 0), [Key.T] = (4, 1), [Key.G] = (4, 2), [Key.B] = (4, 3),
-        // 1-я струна (E4, index 5): 6, Y, H, N
-        [Key.D6] = (5, 0), [Key.Y] = (5, 1), [Key.H] = (5, 2), [Key.N] = (5, 3)
+        // 1-я струна (E4, index 5): M (1) -> Z (7)
+        [Key.M] = (5, 0), [Key.N] = (5, 1), [Key.B] = (5, 2), [Key.V] = (5, 3),
+        [Key.C] = (5, 4), [Key.X] = (5, 5), [Key.Z] = (5, 6),
+
+        // 2-я струна (B3, index 4): J (1) -> A (7)
+        [Key.J] = (4, 0), [Key.H] = (4, 1), [Key.G] = (4, 2), [Key.F] = (4, 3),
+        [Key.D] = (4, 4), [Key.S] = (4, 5), [Key.A] = (4, 6),
+
+        // 3-я струна (G3, index 3): U (1) -> Q (7)
+        [Key.U] = (3, 0), [Key.Y] = (3, 1), [Key.T] = (3, 2), [Key.R] = (3, 3),
+        [Key.E] = (3, 4), [Key.W] = (3, 5), [Key.Q] = (3, 6),
+
+        // 4-я струна (D3, index 2): 7 (1) -> 1 (7)
+        [Key.D7] = (2, 0), [Key.D6] = (2, 1), [Key.D5] = (2, 2), [Key.D4] = (2, 3),
+        [Key.D3] = (2, 4), [Key.D2] = (2, 5), [Key.D1] = (2, 6),
+
+        // 5-я струна (A2, index 1): F5 (1) -> F1 (5)
+        [Key.F5] = (1, 0), [Key.F4] = (1, 1), [Key.F3] = (1, 2), [Key.F2] = (1, 3),
+        [Key.F1] = (1, 4)
     };
 
-    // Одиночный щипок струн с 6-й по 1-ю: Num0/R-Alt, Num1/., Num2//, Num7/P, Num8/[, Num9/]
+    // Одиночный щипок струн: 6-я (Num0/R-Alt), 5-я (Num1/.), 4-я (Num2//), 3-я (Num9/]), 2-я (Num8/[), 1-я (Num7/P)
     private readonly Dictionary<Key, int> _guitarPluckKeyMap = new()
     {
-        [Key.NumPad0] = 0, [Key.RightAlt] = 0,
-        [Key.NumPad1] = 1, [Key.OemPeriod] = 1, [Key.Decimal] = 1,
+        [Key.NumPad0] = 0, [Key.RightAlt] = 0, [Key.Insert] = 0,
+        [Key.NumPad1] = 1, [Key.OemPeriod] = 1, [Key.Decimal] = 1, [Key.End] = 1,
         [Key.NumPad2] = 2, [Key.OemQuestion] = 2, [Key.Divide] = 2,
-        [Key.NumPad7] = 3, [Key.P] = 3,
+        [Key.NumPad9] = 3, [Key.OemCloseBrackets] = 3, [Key.PageUp] = 3,
         [Key.NumPad8] = 4, [Key.OemOpenBrackets] = 4,
-        [Key.NumPad9] = 5, [Key.OemCloseBrackets] = 5
+        [Key.NumPad7] = 5, [Key.P] = 5, [Key.Home] = 5
     };
 
-    private readonly HashSet<int>[] _heldFretRows =
+    private readonly HashSet<int>[] _heldFretOffsets =
     {
         new(), new(), new(), new(), new(), new()
     };
@@ -121,13 +129,23 @@ public partial class MainWindow : Window
 
     private void OnWindowDeactivated(object? sender, EventArgs e)
     {
+        ReleaseAllHeldInputs();
+    }
+
+    private void ReleaseAllHeldInputs()
+    {
         _heldKeys.Clear();
+        _heldPianoNotes.Clear();
+        FreePiano.ReleaseAllNotes();
+        LessonPiano.ReleaseAllNotes();
+        _audio.StopAll();
+
         bool hadHeldFrets = false;
         for (int s = 0; s < 6; s++)
         {
-            if (_heldFretRows[s].Count > 0)
+            if (_heldFretOffsets[s].Count > 0)
             {
-                _heldFretRows[s].Clear();
+                _heldFretOffsets[s].Clear();
                 hadHeldFrets = true;
             }
         }
@@ -281,7 +299,7 @@ public partial class MainWindow : Window
     {
         _selectedGuitarChord = chord;
         _isManualChordMode = false;
-        for (int s = 0; s < 6; s++) _heldFretRows[s].Clear();
+        for (int s = 0; s < 6; s++) _heldFretOffsets[s].Clear();
 
         FreeGuitar.SetHighlightedShape(chord.GuitarShape, chord.MutedStrings);
         TxtRecognizedChord.Text = chord.Name;
@@ -342,12 +360,12 @@ public partial class MainWindow : Window
 
     private int GetActiveFretForString(int stringIndex)
     {
-        if (_heldFretRows[stringIndex].Count == 0)
+        if (_heldFretOffsets[stringIndex].Count == 0)
         {
             return _guitarBaseFret;
         }
-        int highestRow = _heldFretRows[stringIndex].Max();
-        return Math.Min(12, _guitarBaseFret + highestRow + 1);
+        int highestOffset = _heldFretOffsets[stringIndex].Max();
+        return Math.Min(12, _guitarBaseFret + highestOffset + 1);
     }
 
     private List<(int StringIndex, int Fret, bool IsPressed, int MidiNote)> GetManualStringStates()
@@ -355,7 +373,7 @@ public partial class MainWindow : Window
         var list = new List<(int StringIndex, int Fret, bool IsPressed, int MidiNote)>(6);
         for (int s = 0; s < 6; s++)
         {
-            bool isPressed = _heldFretRows[s].Count > 0;
+            bool isPressed = _heldFretOffsets[s].Count > 0;
             int fret = GetActiveFretForString(s);
             int midi = MusicTheory.GuitarOpenStrings[s] + fret;
             list.Add((s, fret, isPressed, midi));
@@ -488,6 +506,7 @@ public partial class MainWindow : Window
 
     private void SwitchTab(int tabIndex)
     {
+        ReleaseAllHeldInputs();
         _activeTab = Math.Clamp(tabIndex, 0, 2);
         ViewLessonRunner.Visibility = Visibility.Collapsed;
         ViewCourse.Visibility = _activeTab == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -510,7 +529,7 @@ public partial class MainWindow : Window
     }
 
     // =========================================================================
-    // КУРС (120 УРОКОВ — ВСЕ УРОКИ ОТКРЫТЫ ДЛЯ СВОБОДНОГО ЗАПУСКА)
+    // КУРС (120 УРОКОВ)
     // =========================================================================
     private void RefreshCourseView()
     {
@@ -678,6 +697,7 @@ public partial class MainWindow : Window
     // =========================================================================
     private void OpenLesson(LessonDefinition lesson)
     {
+        ReleaseAllHeldInputs();
         _currentLesson = lesson;
         _currentExerciseIndex = 0;
         _mistakesInLesson = 0;
@@ -714,6 +734,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        ReleaseAllHeldInputs();
         var ex = _currentLesson.Exercises[_currentExerciseIndex];
         _exerciseLocked = false;
         _recordedPianoSequence.Clear();
@@ -956,14 +977,21 @@ public partial class MainWindow : Window
         TxtGuitarExerciseStatus.Text = $"Выбрано точек: {LessonGuitar.SelectedPositions.Count} из {ex.TargetGuitarPositions.Length}";
     }
 
+    private static Key ResolvePhysicalKey(KeyEventArgs e)
+    {
+        if (e.Key == Key.System) return e.SystemKey;
+        if (e.Key == Key.ImeProcessed && e.ImeProcessedKey != Key.None) return e.ImeProcessedKey;
+        return e.Key;
+    }
+
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
-        Key actualKey = e.Key == Key.System ? e.SystemKey : e.Key;
+        Key actualKey = ResolvePhysicalKey(e);
 
-        // 1. Управление гитарой по схеме «Вертикальные струны»
+        // 1. Управление гитарой на вкладке «Гитара»
         if (ViewGuitar.Visibility == Visibility.Visible)
         {
-            // Пробел: играет выбранный пресет аккорда, либо ручное зажатие, либо кликнутый лад
+            // Пробел: играет выбранный пресет аккорда, либо ручное зажатие, либо выбранный лад
             if (actualKey == Key.Space)
             {
                 e.Handled = true;
@@ -985,18 +1013,18 @@ public partial class MainWindow : Window
                 return;
             }
 
-            // Левая рука: сетка грифа 6x4 (1..6 / Q..Y / A..H / Z..N)
-            if (_guitarGridKeyMap.TryGetValue(actualKey, out var cell))
+            // Левая рука: зажатие ладов по струнам (M..Z, J..A, U..Q, 7..1, F5..F1)
+            if (_guitarFretKeyMap.TryGetValue(actualKey, out var cell))
             {
                 e.Handled = true;
                 if (e.IsRepeat || !_heldKeys.Add(actualKey)) return;
 
-                _heldFretRows[cell.StringIndex].Add(cell.RowIndex);
+                _heldFretOffsets[cell.StringIndex].Add(cell.FretOffset);
                 EnterManualChordMode();
                 return;
             }
 
-            // Правая рука: одиночный щипок струн с 6-й по 1-ю (Num0/R-Alt, Num1/., Num2//, Num7/P, Num8/[, Num9/])
+            // Правая рука: одиночный щипок струн (6-я Num0, 5-я Num1, 4-я Num2, 3-я Num9, 2-я Num8, 1-я Num7)
             if (_guitarPluckKeyMap.TryGetValue(actualKey, out int stringIdx))
             {
                 e.Handled = true;
@@ -1013,9 +1041,12 @@ public partial class MainWindow : Window
                             (ViewLessonRunner.Visibility == Visibility.Visible && PanelExercisePiano.Visibility == Visibility.Visible);
         if (!pianoVisible) return;
 
-        _heldKeys.Add(actualKey);
+        e.Handled = true;
+        if (!_heldKeys.Add(actualKey)) return;
+
         int baseMidi = (_activeTab == 1 ? _settings.PianoBaseOctave : 3) * 12 + 12;
         int midi = baseMidi + offset;
+        _heldPianoNotes[actualKey] = midi;
 
         if (ViewLessonRunner.Visibility == Visibility.Visible)
         {
@@ -1031,13 +1062,13 @@ public partial class MainWindow : Window
 
     private void OnWindowKeyUp(object sender, KeyEventArgs e)
     {
-        Key actualKey = e.Key == Key.System ? e.SystemKey : e.Key;
-        if (!_heldKeys.Remove(actualKey)) return;
+        Key actualKey = ResolvePhysicalKey(e);
+        _heldKeys.Remove(actualKey);
 
-        if (_guitarGridKeyMap.TryGetValue(actualKey, out var cell))
+        if (_guitarFretKeyMap.TryGetValue(actualKey, out var cell))
         {
             e.Handled = true;
-            _heldFretRows[cell.StringIndex].Remove(cell.RowIndex);
+            _heldFretOffsets[cell.StringIndex].Remove(cell.FretOffset);
             if (_isManualChordMode)
             {
                 UpdateManualGuitarVisualization();
@@ -1045,11 +1076,17 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_keyToOffset.TryGetValue(actualKey, out int offset))
+        if (_heldPianoNotes.Remove(actualKey, out int heldMidi))
+        {
+            e.Handled = true;
+            FreePiano.SetExternalNoteState(heldMidi, false);
+            LessonPiano.SetExternalNoteState(heldMidi, false);
+            _audio.NoteOff(heldMidi);
+        }
+        else if (_keyToOffset.TryGetValue(actualKey, out int offset))
         {
             int baseMidi = (_activeTab == 1 ? _settings.PianoBaseOctave : 3) * 12 + 12;
             int midi = baseMidi + offset;
-
             FreePiano.SetExternalNoteState(midi, false);
             LessonPiano.SetExternalNoteState(midi, false);
             _audio.NoteOff(midi);
@@ -1072,7 +1109,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Если пресет сброшен и ручной режим не активен — играем выбранный кликом лад (или открытые струны)
         var clicked = FreeGuitar.LastClickedPosition;
         if (clicked != null)
         {
@@ -1266,15 +1302,15 @@ public partial class MainWindow : Window
     {
         _guitarBaseFret = Math.Max(0, _guitarBaseFret - 1);
         FreeGuitar.BaseFret = _guitarBaseFret;
-        TxtBaseFretLabel.Text = $"Лады {_guitarBaseFret + 1}–{_guitarBaseFret + 4}";
+        TxtBaseFretLabel.Text = $"Лады {_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
         if (_isManualChordMode) UpdateManualGuitarVisualization();
     }
 
     private void OnBaseFretUpClick(object sender, RoutedEventArgs e)
     {
-        _guitarBaseFret = Math.Min(8, _guitarBaseFret + 1);
+        _guitarBaseFret = Math.Min(5, _guitarBaseFret + 1);
         FreeGuitar.BaseFret = _guitarBaseFret;
-        TxtBaseFretLabel.Text = $"Лады {_guitarBaseFret + 1}–{_guitarBaseFret + 4}";
+        TxtBaseFretLabel.Text = $"Лады {_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
         if (_isManualChordMode) UpdateManualGuitarVisualization();
     }
 
@@ -1292,11 +1328,11 @@ public partial class MainWindow : Window
     {
         _selectedGuitarChord = null;
         _isManualChordMode = false;
-        for (int s = 0; s < 6; s++) _heldFretRows[s].Clear();
+        for (int s = 0; s < 6; s++) _heldFretOffsets[s].Clear();
         FreeGuitar.ClearAll();
         UpdateChordButtonsHighlight(null);
         UpdateManualModeBadgeVisual();
         TxtRecognizedChord.Text = "—";
-        TxtGuitarLiveInfo.Text = "Гриф очищен. Нажмите клавиши сетки или выберите аккорд.";
+        TxtGuitarLiveInfo.Text = "Гриф очищен. Нажмите клавиши ладов или выберите аккорд.";
     }
 }
