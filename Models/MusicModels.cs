@@ -52,6 +52,29 @@ public sealed class GuitarPosition
     public int MidiNote => MusicTheory.GuitarOpenStrings[StringIndex] + Fret;
 }
 
+public sealed class SongNoteStep
+{
+    public int MidiNote { get; init; }
+    public string Lyric { get; init; } = string.Empty;
+    public GuitarPosition GuitarPos { get; init; }
+
+    public SongNoteStep(int midiNote, string lyric, int guitarStringIndex, int guitarFret)
+    {
+        MidiNote = midiNote;
+        Lyric = lyric;
+        GuitarPos = new GuitarPosition(guitarStringIndex, guitarFret);
+    }
+}
+
+public sealed class SongDefinition
+{
+    public string Id { get; init; } = string.Empty;
+    public string Title { get; init; } = string.Empty;
+    public string Subtitle { get; init; } = string.Empty;
+    public int RecommendedGuitarBaseFret { get; init; }
+    public List<SongNoteStep> Steps { get; init; } = new();
+}
+
 public sealed class LessonExercise
 {
     public ExerciseType Type { get; init; }
@@ -130,6 +153,9 @@ public static class MusicTheory
     public static readonly int[] GuitarOpenStrings = { 40, 45, 50, 55, 59, 64 };
     public static readonly string[] GuitarStringNames = { "E2", "A2", "D3", "G3", "B3", "E4" };
 
+    /// <summary>Клавиши одиночного щипка струн с 6-й (index 0) по 1-ю (index 5).</summary>
+    public static readonly string[] GuitarPluckKeyNames = { "Num0", "Num1", "Num2", "Num9", "Num8", "Num7" };
+
     /// <summary>
     /// Раскладка ладов левой руки [StringIndex 0..5, FretOffset 0..6]:
     /// 1-я струна (5): M..Z (1–7), 2-я (4): J..A (1–7), 3-я (3): U..Q (1–7),
@@ -143,6 +169,95 @@ public static class MusicTheory
         { "U",  "Y",  "T",  "R",  "E",  "W",  "Q" }, // 3-я (G3)
         { "J",  "H",  "G",  "F",  "D",  "S",  "A" }, // 2-я (B3)
         { "M",  "N",  "B",  "V",  "C",  "X",  "Z" }  // 1-я (E4)
+    };
+
+    public static readonly List<SongDefinition> SongLibrary = new()
+    {
+        new SongDefinition
+        {
+            Id = "grasshopper",
+            Title = "В траве сидел кузнечик",
+            Subtitle = "В. Шаинский • Ля минор (60 нот)",
+            RecommendedGuitarBaseFret = 1, // Лады 2–8: E4=(2-я, 5 лад), G#4=(1-я, 4), A4=(1-я, 5), B4=(1-я, 7), C5=(1-я, 8)
+            Steps = new List<SongNoteStep>
+            {
+                // 1. В траве сидел кузнечик
+                new(69, "В",       5, 5),
+                new(64, "тра-",    4, 5),
+                new(69, "-ве",     5, 5),
+                new(64, "си-",     4, 5),
+                new(69, "-дел",    5, 5),
+                new(68, "куз-",    5, 4),
+                new(68, "-не-чик", 5, 4),
+
+                // 2. В траве сидел кузнечик
+                new(68, "В",       5, 4),
+                new(64, "тра-",    4, 5),
+                new(68, "-ве",     5, 4),
+                new(64, "си-",     4, 5),
+                new(68, "-дел",    5, 4),
+                new(69, "куз-",    5, 5),
+                new(69, "-не-чик", 5, 5),
+
+                // 3. Совсем как огуречик
+                new(69, "Сов-",    5, 5),
+                new(64, "-сем",    4, 5),
+                new(69, "как",     5, 5),
+                new(64, "о-",      4, 5),
+                new(69, "-гу-",    5, 5),
+                new(68, "-ре-",    5, 4),
+                new(68, "-чик",    5, 4),
+
+                // 4. Зелёненький он был!
+                new(68, "Зе-",     5, 4),
+                new(64, "-лё-",    4, 5),
+                new(68, "-нень-",  5, 4),
+                new(64, "-кий",    4, 5),
+                new(68, "он",      5, 4),
+                new(69, "был!",    5, 5),
+
+                // 5. Припев: Представьте себе, представьте себе,
+                new(69, "Пред-",   5, 5),
+                new(71, "-ставь-", 5, 7),
+                new(71, "-те",     5, 7),
+                new(71, "се-",     5, 7),
+                new(71, "-бе,",    5, 7),
+                new(71, "пред-",   5, 7),
+                new(72, "-ставь-", 5, 8),
+                new(72, "-те",     5, 8),
+                new(72, "се-",     5, 8),
+                new(72, "-бе,",    5, 8),
+
+                // 6. Совсем как огуречик!
+                new(72, "Сов-",    5, 8),
+                new(71, "-сем",    5, 7),
+                new(69, "как",     5, 5),
+                new(68, "о-",      5, 4),
+                new(69, "-гу-",    5, 5),
+                new(71, "-ре-",    5, 7),
+                new(71, "-чик!",   5, 7),
+
+                // 7. Представьте себе, представставьте себе,
+                new(69, "Пред-",   5, 5),
+                new(71, "-ставь-", 5, 7),
+                new(71, "-те",     5, 7),
+                new(71, "се-",     5, 7),
+                new(71, "-бе,",    5, 7),
+                new(71, "пред-",   5, 7),
+                new(72, "-ставь-", 5, 8),
+                new(72, "-те",     5, 8),
+                new(72, "се-",     5, 8),
+                new(72, "-бе,",    5, 8),
+
+                // 8. Зелёненький он был!
+                new(72, "Зе-",     5, 8),
+                new(71, "-лё-",    5, 7),
+                new(69, "-нень-",  5, 5),
+                new(68, "-кий",    5, 4),
+                new(69, "он",      5, 5),
+                new(69, "был!",    5, 5)
+            }
+        }
     };
 
     private static readonly (string Suffix, int[] Intervals, bool AllowOmittedFifth)[] ChordTemplates =

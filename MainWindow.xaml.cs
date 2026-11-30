@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using NotePath.Controls;
 using NotePath.Data;
 using NotePath.Models;
 using NotePath.Services;
@@ -93,6 +94,14 @@ public partial class MainWindow : Window
     private ChordDiagramPreset? _selectedGuitarChord;
     private bool _isManualChordMode;
     private int _guitarBaseFret;
+
+    // Состояние QTE-режима обучения песням
+    private SongDefinition? _activeSong;
+    private int _songStepIndex;
+    private int _songCorrectHits;
+    private int _songMistakes;
+    private bool _songCompleted;
+    private bool _syncingSongCombos;
 
     public MainWindow()
     {
@@ -180,7 +189,7 @@ public partial class MainWindow : Window
                 hadHeldFrets = true;
             }
         }
-        if (hadHeldFrets && _isManualChordMode)
+        if (hadHeldFrets && _isManualChordMode && _activeSong == null)
         {
             UpdateManualGuitarVisualization();
         }
@@ -223,7 +232,7 @@ public partial class MainWindow : Window
     }
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ ИНСТРУМЕНТОВ И КНОПОК АККОРДОВ
+    // ИНИЦИАЛИЗАЦИЯ ИНСТРУМЕНТОВ, ПЕСЕН И КНОПОК АККОРДОВ
     // =========================================================================
     private void InitializeInstruments()
     {
@@ -270,9 +279,307 @@ public partial class MainWindow : Window
         }
         ComboPianoScaleType.SelectedIndex = 0;
 
+        // Заполнение выпадающих списков песен для пианино и гитары
+        ComboPianoSong.Items.Add("Свободная игра");
+        ComboGuitarSong.Items.Add("Свободная игра");
+        foreach (var song in MusicTheory.SongLibrary)
+        {
+            ComboPianoSong.Items.Add(song.Title);
+            ComboGuitarSong.Items.Add(song.Title);
+        }
+        _syncingSongCombos = true;
+        ComboPianoSong.SelectedIndex = 0;
+        ComboGuitarSong.SelectedIndex = 0;
+        _syncingSongCombos = false;
+
         BuildGuitarChordButtonRows();
     }
 
+    // =========================================================================
+    // QTE-РЕЖИМ ОБУЧЕНИЯ ПЕСНЯМ (ПИАНИНО И ГИТАРА)
+    // =========================================================================
+    private void OnPianoSongChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingSongCombos) return;
+        SelectSongByComboIndex(ComboPianoSong.SelectedIndex, switchedFromPiano: true);
+    }
+
+    private void OnGuitarSongChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingSongCombos) return;
+        SelectSongByComboIndex(ComboGuitarSong.SelectedIndex, switchedFromPiano: false);
+    }
+
+    private void SelectSongByComboIndex(int index, bool switchedFromPiano)
+    {
+        _syncingSongCombos = true;
+        ComboPianoSong.SelectedIndex = index;
+        ComboGuitarSong.SelectedIndex = index;
+        _syncingSongCombos = false;
+
+        if (index <= 0 || index - 1 >= MusicTheory.SongLibrary.Count)
+        {
+            StopSongMode();
+            return;
+        }
+
+        StartSong(MusicTheory.SongLibrary[index - 1]);
+    }
+
+    private void StartSong(SongDefinition song)
+    {
+        _playbackCts?.Cancel();
+        _activeSong = song;
+        _songStepIndex = 0;
+        _songCorrectHits = 0;
+        _songMistakes = 0;
+        _songCompleted = false;
+
+        // Для гитары автоматически выставляем удобную позицию ладов песни
+        _guitarBaseFret = Math.Clamp(song.RecommendedGuitarBaseFret, 0, 5);
+        FreeGuitar.BaseFret = _guitarBaseFret;
+        TxtBaseFretLabel.Text = $"{_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
+
+        _selectedGuitarChord = null;
+        _isManualChordMode = false;
+        UpdateChordButtonsHighlight(null);
+        UpdateManualModeBadgeVisual();
+
+        PanelPianoSongTrainer.Visibility = Visibility.Visible;
+        PanelPianoFreeInfo.Visibility = Visibility.Collapsed;
+        PanelPianoSongResult.Visibility = Visibility.Collapsed;
+
+        PanelGuitarSongTrainer.Visibility = Visibility.Visible;
+        PanelGuitarChordGrid.Visibility = Visibility.Collapsed;
+        PanelGuitarSongResult.Visibility = Visibility.Collapsed;
+
+        TxtPianoSongTitle.Text = $"{song.Title} ({song.Subtitle})";
+        TxtGuitarSongTitle.Text = $"{song.Title} ({song.Subtitle})";
+
+        RebuildSongQteTracks();
+        HighlightCurrentSongStep();
+    }
+
+    private void StopSongMode()
+    {
+        _playbackCts?.Cancel();
+        _activeSong = null;
+        _songCompleted = false;
+
+        PanelPianoSongTrainer.Visibility = Visibility.Collapsed;
+        PanelPianoFreeInfo.Visibility = Visibility.Visible;
+        PanelPianoSongResult.Visibility = Visibility.Collapsed;
+
+        PanelGuitarSongTrainer.Visibility = Visibility.Collapsed;
+        PanelGuitarChordGrid.Visibility = Visibility.Visible;
+        PanelGuitarSongResult.Visibility = Visibility.Collapsed;
+
+        FreePiano.SetTargetNotes(null);
+        FreeGuitar.ClearAll();
+
+        _syncingSongCombos = true;
+        ComboPianoSong.SelectedIndex = 0;
+        ComboGuitarSong.SelectedIndex = 0;
+        _syncingSongCombos = false;
+    }
+
+    private void RebuildSongQteTracks()
+    {
+        if (_activeSong == null) return;
+
+        var pianoItems = new List<SongQteTrackControl.QteVisualItem>(_activeSong.Steps.Count);
+        var guitarItems = new List<SongQteTrackControl.QteVisualItem>(_activeSong.Steps.Count);
+
+        foreach (var step in _activeSong.Steps)
+        {
+            string noteLabel = MusicTheory.MidiToName(step.MidiNote, includeOctave: true);
+            pianoItems.Add(new SongQteTrackControl.QteVisualItem
+            {
+                MidiNote = step.MidiNote,
+                NoteLabel = noteLabel,
+                Lyric = step.Lyric,
+                KeyHint = GetPianoKeyHintForMidi(step.MidiNote)
+            });
+
+            guitarItems.Add(new SongQteTrackControl.QteVisualItem
+            {
+                MidiNote = step.MidiNote,
+                NoteLabel = noteLabel,
+                Lyric = step.Lyric,
+                KeyHint = GetGuitarKeyHintForPosition(step.GuitarPos)
+            });
+        }
+
+        PianoQteTrack.ShowKeyHints = ChkPianoKeyHints.IsChecked == true;
+        GuitarQteTrack.ShowKeyHints = ChkGuitarKeyHints.IsChecked == true;
+
+        PianoQteTrack.SetSequence(pianoItems, _songStepIndex);
+        GuitarQteTrack.SetSequence(guitarItems, _songStepIndex);
+        UpdateSongStatsText();
+    }
+
+    private string GetPianoKeyHintForMidi(int midiNote)
+    {
+        int baseMidi = (_settings.PianoBaseOctave + 1) * 12;
+        int offset = midiNote - baseMidi;
+        foreach (var kv in _keyToOffset)
+        {
+            if (kv.Value == offset)
+            {
+                return kv.Key.ToString().Replace("D", string.Empty);
+            }
+        }
+        int oct = (midiNote / 12) - 1;
+        return $"Окт.{oct}";
+    }
+
+    private string GetGuitarKeyHintForPosition(GuitarPosition pos)
+    {
+        string pluckKey = MusicTheory.GuitarPluckKeyNames[pos.StringIndex];
+        if (pos.Fret == 0)
+        {
+            return $"0 + {pluckKey}";
+        }
+
+        int offset = pos.Fret - (_guitarBaseFret + 1);
+        if (offset >= 0 && offset < 7)
+        {
+            string fretKey = MusicTheory.GuitarKeyboardGridLabels[pos.StringIndex, offset];
+            if (!string.IsNullOrEmpty(fretKey))
+            {
+                return $"{fretKey} + {pluckKey}";
+            }
+        }
+
+        return $"Лад {pos.Fret} + {pluckKey}";
+    }
+
+    private void HighlightCurrentSongStep()
+    {
+        if (_activeSong == null) return;
+
+        if (_songStepIndex >= _activeSong.Steps.Count)
+        {
+            FinishSong();
+            return;
+        }
+
+        var step = _activeSong.Steps[_songStepIndex];
+        FreePiano.SetTargetNotes(new[] { step.MidiNote });
+        FreeGuitar.SetHighlightedShape(new[] { step.GuitarPos });
+
+        string noteName = $"{MusicTheory.MidiToName(step.MidiNote)} ({MusicTheory.MidiToRuName(step.MidiNote)})";
+        TxtRecognizedChord.Text = $"{noteName} • Стр.{6 - step.GuitarPos.StringIndex}, лад {step.GuitarPos.Fret}";
+        GlobalTrebleStaff.SetNotes(
+            new[] { step.MidiNote },
+            $"Песня «{_activeSong.Title}» [{_songStepIndex + 1}/{_activeSong.Steps.Count}]: {step.Lyric} — {noteName}");
+        UpdateSongStatsText();
+    }
+
+    private void EvaluateSongInput(int playedMidi, GuitarPosition? playedGuitarPos)
+    {
+        if (_activeSong == null || _songCompleted || _songStepIndex >= _activeSong.Steps.Count) return;
+
+        var target = _activeSong.Steps[_songStepIndex];
+        bool isHit = playedMidi == target.MidiNote ||
+                     (playedGuitarPos != null &&
+                      playedGuitarPos.StringIndex == target.GuitarPos.StringIndex &&
+                      playedGuitarPos.Fret == target.GuitarPos.Fret);
+
+        if (isHit)
+        {
+            _songCorrectHits++;
+            _songStepIndex++;
+            PianoQteTrack.AdvanceWithHit(_songStepIndex);
+            GuitarQteTrack.AdvanceWithHit(_songStepIndex);
+            HighlightCurrentSongStep();
+        }
+        else
+        {
+            _songMistakes++;
+            PianoQteTrack.TriggerMissFlash();
+            GuitarQteTrack.TriggerMissFlash();
+            UpdateSongStatsText();
+        }
+    }
+
+    private void UpdateSongStatsText()
+    {
+        if (_activeSong == null) return;
+        int totalSteps = _activeSong.Steps.Count;
+        int totalAttempts = _songCorrectHits + _songMistakes;
+        double accuracy = totalAttempts == 0 ? 100.0 : (double)_songCorrectHits / totalAttempts * 100.0;
+
+        int displayStep = Math.Min(_songStepIndex + 1, totalSteps);
+        string text = $"Нота: {displayStep} / {totalSteps}   •   Попаданий: {_songCorrectHits}   •   Ошибок: {_songMistakes}   •   Точность: {accuracy:F1}%";
+        TxtPianoSongStats.Text = text;
+        TxtGuitarSongStats.Text = text;
+    }
+
+    private void FinishSong()
+    {
+        if (_activeSong == null) return;
+        _songCompleted = true;
+        FreePiano.SetTargetNotes(null);
+        FreeGuitar.ClearAll();
+
+        int totalSteps = _activeSong.Steps.Count;
+        int totalAttempts = _songCorrectHits + _songMistakes;
+        double accuracy = totalAttempts == 0 ? 100.0 : (double)_songCorrectHits / totalAttempts * 100.0;
+
+        string grade = accuracy >= 95.0 ? "Безупречно!" : accuracy >= 80.0 ? "Отличный результат!" : "Хорошая тренировка!";
+        string details = $"Попаданий: {_songCorrectHits} из {totalSteps}   •   Ошибок: {_songMistakes}   •   Точность: {accuracy:F1}%";
+
+        TxtPianoSongResultTitle.Text = $"{grade} «{_activeSong.Title}»";
+        TxtPianoSongResultDetails.Text = details;
+        PanelPianoSongResult.Visibility = Visibility.Visible;
+
+        TxtGuitarSongResultTitle.Text = $"{grade} «{_activeSong.Title}»";
+        TxtGuitarSongResultDetails.Text = details;
+        PanelGuitarSongResult.Visibility = Visibility.Visible;
+
+        UpdateSongStatsText();
+    }
+
+    private void OnSongKeyHintsChanged(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox cb) return;
+
+        bool show = cb.IsChecked == true;
+        if (ChkPianoKeyHints != null && ChkPianoKeyHints.IsChecked != show)
+            ChkPianoKeyHints.IsChecked = show;
+        if (ChkGuitarKeyHints != null && ChkGuitarKeyHints.IsChecked != show)
+            ChkGuitarKeyHints.IsChecked = show;
+        if (PianoQteTrack != null)
+            PianoQteTrack.ShowKeyHints = show;
+        if (GuitarQteTrack != null)
+            GuitarQteTrack.ShowKeyHints = show;
+    }
+
+    private void OnPlaySongDemoClick(object sender, RoutedEventArgs e)
+    {
+        if (_activeSong == null) return;
+        var notes = _activeSong.Steps.Select(s => s.MidiNote).ToArray();
+        var timbre = _activeTab == 2 ? GetSelectedGuitarTimbre() : GetSelectedPianoTimbre();
+        PlayAudioSafe(notes, asChord: false, timbre);
+    }
+
+    private void OnRestartSongClick(object sender, RoutedEventArgs e)
+    {
+        if (_activeSong != null)
+        {
+            StartSong(_activeSong);
+        }
+    }
+
+    private void OnExitSongClick(object sender, RoutedEventArgs e)
+    {
+        StopSongMode();
+    }
+
+    // =========================================================================
+    // КНОПКИ АККОРДОВ И РУЧНОЕ ЗАЖАТИЕ ГИТАРЫ
+    // =========================================================================
     private void BuildGuitarChordButtonRows()
     {
         PanelMajorChordButtons.Children.Clear();
@@ -351,6 +658,7 @@ public partial class MainWindow : Window
 
     private void EnterManualChordMode()
     {
+        if (_activeSong != null) return;
         _selectedGuitarChord = null;
         _isManualChordMode = true;
         UpdateChordButtonsHighlight(null);
@@ -474,7 +782,14 @@ public partial class MainWindow : Window
         var timbre = GetSelectedGuitarTimbre();
         int fret;
 
-        if (_selectedGuitarChord != null)
+        if (_activeSong != null)
+        {
+            // В режиме песни при зажатии клавиши лада берётся её лад, иначе открытая струна (0)
+            fret = _heldFretOffsets[stringIndex].Count > 0
+                ? Math.Min(12, _guitarBaseFret + _heldFretOffsets[stringIndex].Max() + 1)
+                : 0;
+        }
+        else if (_selectedGuitarChord != null)
         {
             var shapePos = _selectedGuitarChord.GuitarShape.FirstOrDefault(p => p.StringIndex == stringIndex);
             fret = shapePos != null ? shapePos.Fret : _guitarBaseFret;
@@ -491,6 +806,12 @@ public partial class MainWindow : Window
         int midi = MusicTheory.GuitarOpenStrings[stringIndex] + fret;
         _audio.NoteOn(midi, timbre, 0.88, guitarStringIndex: stringIndex);
         FreeGuitar.FlashString(stringIndex);
+
+        if (_activeSong != null)
+        {
+            EvaluateSongInput(midi, new GuitarPosition(stringIndex, fret));
+            return;
+        }
 
         if (timbre == InstrumentTimbre.DrumKit)
         {
@@ -549,6 +870,11 @@ public partial class MainWindow : Window
         HighlightTabButton(BtnTabCourse, _activeTab == 0);
         HighlightTabButton(BtnTabPiano, _activeTab == 1);
         HighlightTabButton(BtnTabGuitar, _activeTab == 2);
+
+        if (_activeSong != null)
+        {
+            HighlightCurrentSongStep();
+        }
     }
 
     private static void HighlightTabButton(Button btn, bool active)
@@ -929,6 +1255,12 @@ public partial class MainWindow : Window
         var timbre = GetSelectedPianoTimbre();
         _audio.NoteOn(midi, timbre);
 
+        if (_activeSong != null)
+        {
+            EvaluateSongInput(midi, null);
+            return;
+        }
+
         if (timbre == InstrumentTimbre.DrumKit)
         {
             string drum = MusicTheory.GetDrumName(midi);
@@ -974,6 +1306,12 @@ public partial class MainWindow : Window
         int midi = pos.MidiNote;
         var timbre = GetSelectedGuitarTimbre();
         _audio.NoteOn(midi, timbre, 0.85, guitarStringIndex: pos.StringIndex);
+
+        if (_activeSong != null)
+        {
+            EvaluateSongInput(midi, pos);
+            return;
+        }
 
         if (timbre == InstrumentTimbre.DrumKit)
         {
@@ -1024,7 +1362,6 @@ public partial class MainWindow : Window
         // 1. Управление гитарой на вкладке «Гитара»
         if (ViewGuitar.Visibility == Visibility.Visible)
         {
-            // Сдвиг позиции грифа клавишами +, -, Num +, Num -
             if (actualKey is Key.OemPlus or Key.Add)
             {
                 e.Handled = true;
@@ -1038,18 +1375,23 @@ public partial class MainWindow : Window
                 return;
             }
 
-            // Пробел: играет выбранный пресет аккорда, либо ручное зажатие, либо выбранный лад
             if (actualKey == Key.Space)
             {
                 e.Handled = true;
                 if (!e.IsRepeat && _heldKeys.Add(actualKey))
                 {
-                    PlayCurrentGuitarTarget(downstroke: true);
+                    if (_activeSong != null && !_songCompleted && _songStepIndex < _activeSong.Steps.Count)
+                    {
+                        PluckSingleGuitarString(_activeSong.Steps[_songStepIndex].GuitarPos.StringIndex);
+                    }
+                    else
+                    {
+                        PlayCurrentGuitarTarget(downstroke: true);
+                    }
                 }
                 return;
             }
 
-            // Стрелка вниз / Стрелка вверх — бой вниз (6->1) / вверх (1->6)
             if (actualKey is Key.Down or Key.Up)
             {
                 e.Handled = true;
@@ -1060,18 +1402,19 @@ public partial class MainWindow : Window
                 return;
             }
 
-            // Левая рука: зажатие ладов по струнам (M..Z, J..A, U..Q, 7..1, F5..F1)
             if (_guitarFretKeyMap.TryGetValue(actualKey, out var cell))
             {
                 e.Handled = true;
                 if (e.IsRepeat || !_heldKeys.Add(actualKey)) return;
 
                 _heldFretOffsets[cell.StringIndex].Add(cell.FretOffset);
-                EnterManualChordMode();
+                if (_activeSong == null)
+                {
+                    EnterManualChordMode();
+                }
                 return;
             }
 
-            // Правая рука: одиночный щипок струн (6-я Num0, 5-я Num1, 4-я Num2, 3-я Num9, 2-я Num8, 1-я Num7)
             if (_guitarPluckKeyMap.TryGetValue(actualKey, out int stringIdx))
             {
                 e.Handled = true;
@@ -1118,7 +1461,7 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             _heldFretOffsets[cell.StringIndex].Remove(cell.FretOffset);
-            if (_isManualChordMode)
+            if (_isManualChordMode && _activeSong == null)
             {
                 UpdateManualGuitarVisualization();
             }
@@ -1311,6 +1654,7 @@ public partial class MainWindow : Window
         _settings.PianoBaseOctave = Math.Max(1, _settings.PianoBaseOctave - 1);
         FreePiano.SetOctaveRange(_settings.PianoBaseOctave, 3);
         UpdateKeyboardHintMaps();
+        if (_activeSong != null) RebuildSongQteTracks();
     }
 
     private void OnOctaveUpClick(object sender, RoutedEventArgs e)
@@ -1318,6 +1662,7 @@ public partial class MainWindow : Window
         _settings.PianoBaseOctave = Math.Min(5, _settings.PianoBaseOctave + 1);
         FreePiano.SetOctaveRange(_settings.PianoBaseOctave, 3);
         UpdateKeyboardHintMaps();
+        if (_activeSong != null) RebuildSongQteTracks();
     }
 
     private void OnPianoScaleChanged(object sender, SelectionChangedEventArgs e)
@@ -1351,8 +1696,9 @@ public partial class MainWindow : Window
     {
         _guitarBaseFret = Math.Clamp(_guitarBaseFret + delta, 0, 5);
         FreeGuitar.BaseFret = _guitarBaseFret;
-        TxtBaseFretLabel.Text = $"Лады {_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
-        if (_isManualChordMode) UpdateManualGuitarVisualization();
+        TxtBaseFretLabel.Text = $"{_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
+        if (_activeSong != null) RebuildSongQteTracks();
+        else if (_isManualChordMode) UpdateManualGuitarVisualization();
     }
 
     private void OnBaseFretDownClick(object sender, RoutedEventArgs e) => ShiftGuitarBaseFret(-1);
@@ -1360,16 +1706,26 @@ public partial class MainWindow : Window
 
     private void OnActivateManualChordModeClick(object sender, RoutedEventArgs e)
     {
+        if (_activeSong != null) StopSongMode();
         EnterManualChordMode();
     }
 
     private void OnStrumSelectedChordClick(object sender, RoutedEventArgs e)
     {
+        if (_activeSong != null && !_songCompleted && _songStepIndex < _activeSong.Steps.Count)
+        {
+            PluckSingleGuitarString(_activeSong.Steps[_songStepIndex].GuitarPos.StringIndex);
+            return;
+        }
         PlayCurrentGuitarTarget(downstroke: true);
     }
 
     private void OnClearGuitarBoardClick(object sender, RoutedEventArgs e)
     {
+        if (_activeSong != null)
+        {
+            StopSongMode();
+        }
         _selectedGuitarChord = null;
         _isManualChordMode = false;
         for (int s = 0; s < 6; s++) _heldFretOffsets[s].Clear();
