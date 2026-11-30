@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using NotePath.Models;
 
 namespace NotePath.Controls;
@@ -20,12 +21,17 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
     private readonly HashSet<(int StringIdx, int Fret)> _selectedPositions = new();
     private readonly HashSet<(int StringIdx, int Fret)> _highlightedPositions = new();
+    private readonly HashSet<(int StringIdx, int Fret)> _openActivePositions = new();
     private readonly HashSet<(int StringIdx, int Fret)> _dragVisitedPositions = new();
     private readonly HashSet<int> _mutedStrings = new();
+    private readonly HashSet<int> _flashingStrings = new();
+    private readonly DispatcherTimer _flashTimer = new();
 
     private (int StringIdx, int Fret)? _lastClicked;
     private (int StringIdx, int Fret)? _lastSlidPosition;
     private bool _isExerciseSelectMode;
+    private bool _showKeyboardZone;
+    private int _baseFret;
 
     public event Action<GuitarPosition>? PositionClicked;
 
@@ -42,8 +48,38 @@ public sealed class GuitarFretboardControl : FrameworkElement
         }
     }
 
+    public bool ShowKeyboardZone
+    {
+        get => _showKeyboardZone;
+        set
+        {
+            if (_showKeyboardZone != value)
+            {
+                _showKeyboardZone = value;
+                InvalidateVisual();
+            }
+        }
+    }
+
+    public int BaseFret
+    {
+        get => _baseFret;
+        set
+        {
+            int clamped = Math.Clamp(value, 0, 8);
+            if (_baseFret != clamped)
+            {
+                _baseFret = clamped;
+                InvalidateVisual();
+            }
+        }
+    }
+
     public IReadOnlyCollection<GuitarPosition> SelectedPositions =>
         _selectedPositions.Select(p => new GuitarPosition(p.StringIdx, p.Fret)).ToList();
+
+    public GuitarPosition? LastClickedPosition =>
+        _lastClicked.HasValue ? new GuitarPosition(_lastClicked.Value.StringIdx, _lastClicked.Value.Fret) : null;
 
     public GuitarFretboardControl()
     {
@@ -51,11 +87,29 @@ public sealed class GuitarFretboardControl : FrameworkElement
         Cursor = Cursors.Hand;
         SnapsToDevicePixels = true;
         MinHeight = 195;
+
+        _flashTimer.Interval = TimeSpan.FromMilliseconds(140);
+        _flashTimer.Tick += (_, _) =>
+        {
+            _flashingStrings.Clear();
+            _flashTimer.Stop();
+            InvalidateVisual();
+        };
+    }
+
+    public void FlashString(int stringIndex)
+    {
+        if (stringIndex is < 0 or >= StringCount) return;
+        _flashingStrings.Add(stringIndex);
+        _flashTimer.Stop();
+        _flashTimer.Start();
+        InvalidateVisual();
     }
 
     public void SetHighlightedShape(IEnumerable<GuitarPosition>? positions, IEnumerable<int>? mutedStrings = null)
     {
         _highlightedPositions.Clear();
+        _openActivePositions.Clear();
         _mutedStrings.Clear();
 
         if (positions != null)
@@ -80,6 +134,28 @@ public sealed class GuitarFretboardControl : FrameworkElement
         InvalidateVisual();
     }
 
+    /// <summary>
+    /// Отображает текущее ручное зажатие с клавиатуры: зажатые лады (индиго) и активные открытые струны (изумрудные).
+    /// </summary>
+    public void SetManualGripState(IEnumerable<(int StringIndex, int Fret, bool IsPressed)> activeStrings)
+    {
+        _highlightedPositions.Clear();
+        _openActivePositions.Clear();
+        _mutedStrings.Clear();
+        _lastClicked = null;
+
+        foreach (var (s, f, isPressed) in activeStrings)
+        {
+            if (s is < 0 or >= StringCount || f is < 0 or > FretCount) continue;
+            if (isPressed)
+                _highlightedPositions.Add((s, f));
+            else
+                _openActivePositions.Add((s, f));
+        }
+
+        InvalidateVisual();
+    }
+
     public void ClearSelection()
     {
         _selectedPositions.Clear();
@@ -91,6 +167,7 @@ public sealed class GuitarFretboardControl : FrameworkElement
     {
         _selectedPositions.Clear();
         _highlightedPositions.Clear();
+        _openActivePositions.Clear();
         _mutedStrings.Clear();
         _lastClicked = null;
         InvalidateVisual();
@@ -136,6 +213,18 @@ public sealed class GuitarFretboardControl : FrameworkElement
             new Rect(LeftMargin, TopMargin - 8, boardW, boardH + 16),
             4, 4);
 
+        // Подсветка активной 4-ладовой зоны клавиатуры (BaseFret + 1 .. BaseFret + 4)
+        if (_showKeyboardZone)
+        {
+            double zoneLeft = LeftMargin + _baseFret * fretW;
+            double zoneWidth = Math.Min(4 * fretW, LeftMargin + boardW - zoneLeft);
+            dc.DrawRoundedRectangle(
+                new SolidColorBrush(Color.FromArgb(24, 99, 102, 241)),
+                new Pen(new SolidColorBrush(Color.FromArgb(95, 129, 140, 248)), 1.2),
+                new Rect(zoneLeft + 1, TopMargin - 7, Math.Max(4, zoneWidth - 2), boardH + 14),
+                4, 4);
+        }
+
         var inlayBrush = new SolidColorBrush(Color.FromRgb(64, 68, 82));
         int[] singleDots = { 3, 5, 7, 9 };
         foreach (int f in singleDots)
@@ -158,19 +247,28 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
             if (f > 0)
             {
-                var numBrush = (f is 3 or 5 or 7 or 9 or 12)
-                    ? new SolidColorBrush(Color.FromRgb(180, 188, 204))
-                    : new SolidColorBrush(Color.FromRgb(105, 112, 128));
+                bool inZone = _showKeyboardZone && f >= _baseFret + 1 && f <= _baseFret + 4;
+                var numBrush = inZone
+                    ? new SolidColorBrush(Color.FromRgb(165, 180, 252))
+                    : (f is 3 or 5 or 7 or 9 or 12)
+                        ? new SolidColorBrush(Color.FromRgb(180, 188, 204))
+                        : new SolidColorBrush(Color.FromRgb(105, 112, 128));
                 var ft = new FormattedText(f.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 10, numBrush, dpi);
                 dc.DrawText(ft, new Point(x - fretW * 0.5 - ft.Width * 0.5, TopMargin + boardH + 10));
             }
         }
 
+        // Отрисовка струн
         for (int s = 0; s < StringCount; s++)
         {
             double y = GetStringY(s, boardH);
-            double thickness = 2.6 - s * 0.32;
-            var stringColor = s < 3 ? Color.FromRgb(178, 152, 116) : Color.FromRgb(198, 206, 220);
+            bool isFlashing = _flashingStrings.Contains(s);
+            double thickness = (2.6 - s * 0.32) + (isFlashing ? 1.1 : 0.0);
+            var stringColor = isFlashing
+                ? Color.FromRgb(251, 191, 36)
+                : s < 3
+                    ? Color.FromRgb(178, 152, 116)
+                    : Color.FromRgb(198, 206, 220);
             dc.DrawLine(new Pen(new SolidColorBrush(stringColor), thickness), new Point(LeftMargin, y), new Point(LeftMargin + boardW, y));
 
             string name = MusicTheory.GuitarStringNames[s];
@@ -186,10 +284,39 @@ public sealed class GuitarFretboardControl : FrameworkElement
             }
         }
 
+        // Подсказки клавиш сетки 6x4 (1..6 / Q..Y / A..H / Z..N) в активной зоне
+        if (_showKeyboardZone)
+        {
+            var hintBrush = new SolidColorBrush(Color.FromArgb(145, 165, 180, 252));
+            for (int s = 0; s < StringCount; s++)
+            {
+                double y = GetStringY(s, boardH);
+                for (int r = 0; r < 4; r++)
+                {
+                    int fret = _baseFret + r + 1;
+                    if (fret > FretCount) continue;
+                    if (_highlightedPositions.Contains((s, fret)) || _openActivePositions.Contains((s, fret))) continue;
+
+                    double x = LeftMargin + (fret - 0.5) * fretW;
+                    string keyLabel = MusicTheory.GuitarKeyboardGridLabels[s, r];
+                    var ft = new FormattedText(keyLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 9, hintBrush, dpi);
+                    dc.DrawText(ft, new Point(x - ft.Width * 0.5, y - ft.Height * 0.5));
+                }
+            }
+        }
+
+        // Открытые активные струны в ручном режиме (изумрудные кружки)
+        foreach (var (s, f) in _openActivePositions)
+        {
+            if (_highlightedPositions.Contains((s, f))) continue;
+            DrawMarker(dc, s, f, boardW, boardH, fretW, Color.FromRgb(16, 185, 129), boldFont, dpi);
+        }
+
+        // Зажатые лады / точки аккорда (индиго)
         foreach (var (s, f) in _highlightedPositions)
         {
             if (_selectedPositions.Contains((s, f))) continue;
-            DrawMarker(dc, s, f, boardW, boardH, fretW, Color.FromRgb(16, 185, 129), boldFont, dpi);
+            DrawMarker(dc, s, f, boardW, boardH, fretW, Color.FromRgb(99, 102, 241), boldFont, dpi);
         }
 
         foreach (var (s, f) in _selectedPositions)
@@ -199,7 +326,8 @@ public sealed class GuitarFretboardControl : FrameworkElement
 
         if (!_isExerciseSelectMode && _lastClicked.HasValue &&
             !_selectedPositions.Contains(_lastClicked.Value) &&
-            !_highlightedPositions.Contains(_lastClicked.Value))
+            !_highlightedPositions.Contains(_lastClicked.Value) &&
+            !_openActivePositions.Contains(_lastClicked.Value))
         {
             var (s, f) = _lastClicked.Value;
             DrawMarker(dc, s, f, boardW, boardH, fretW, Color.FromRgb(249, 115, 22), boldFont, dpi);
@@ -290,6 +418,7 @@ public sealed class GuitarFretboardControl : FrameworkElement
         else
         {
             _lastClicked = key;
+            FlashString(key.StringIdx);
         }
 
         InvalidateVisual();
@@ -319,6 +448,7 @@ public sealed class GuitarFretboardControl : FrameworkElement
         else
         {
             _lastClicked = key;
+            FlashString(key.StringIdx);
             InvalidateVisual();
             PositionClicked?.Invoke(new GuitarPosition(key.StringIdx, key.Fret));
         }

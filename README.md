@@ -113,7 +113,7 @@
 
 ```powershell
 # 1. Клонировать репозиторий
-git clone [https://github.com/ВАШ_ЛОГИН/NotePath.git](https://github.com/ВАШ_ЛОГИН/NotePath.git)
+git clone [https://github.com/akatovalex/NotePath.git](https://github.com/ВАШ_ЛОГИН/NotePath.git)
 cd NotePath
 
 # 2. Сгенерировать многоразмерную иконку приложения app.ico

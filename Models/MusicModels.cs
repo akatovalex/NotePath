@@ -128,6 +128,46 @@ public static class MusicTheory
     public static readonly int[] GuitarOpenStrings = { 40, 45, 50, 55, 59, 64 };
     public static readonly string[] GuitarStringNames = { "E2", "A2", "D3", "G3", "B3", "E4" };
 
+    /// <summary>Сетка клавиш левой руки [StringIndex 0..5, Row 0..3].</summary>
+    public static readonly string[,] GuitarKeyboardGridLabels =
+    {
+        { "1", "Q", "A", "Z" },
+        { "2", "W", "S", "X" },
+        { "3", "E", "D", "C" },
+        { "4", "R", "F", "V" },
+        { "5", "T", "G", "B" },
+        { "6", "Y", "H", "N" }
+    };
+
+    private static readonly (string Suffix, int[] Intervals, bool AllowOmittedFifth)[] ChordTemplates =
+    {
+        ("", new[] { 0, 4, 7 }, false),
+        ("m", new[] { 0, 3, 7 }, false),
+        ("5", new[] { 0, 7 }, false),
+        ("sus4", new[] { 0, 5, 7 }, false),
+        ("sus2", new[] { 0, 2, 7 }, false),
+        ("dim", new[] { 0, 3, 6 }, false),
+        ("aug", new[] { 0, 4, 8 }, false),
+        ("7", new[] { 0, 4, 7, 10 }, true),
+        ("maj7", new[] { 0, 4, 7, 11 }, true),
+        ("m7", new[] { 0, 3, 7, 10 }, true),
+        ("m(maj7)", new[] { 0, 3, 7, 11 }, false),
+        ("m7b5", new[] { 0, 3, 6, 10 }, false),
+        ("dim7", new[] { 0, 3, 6, 9 }, false),
+        ("7sus4", new[] { 0, 5, 7, 10 }, false),
+        ("6", new[] { 0, 4, 7, 9 }, false),
+        ("m6", new[] { 0, 3, 7, 9 }, false),
+        ("add9", new[] { 0, 2, 4, 7 }, false),
+        ("m(add9)", new[] { 0, 2, 3, 7 }, false),
+        ("6/9", new[] { 0, 2, 4, 7, 9 }, true),
+        ("9", new[] { 0, 2, 4, 7, 10 }, true),
+        ("maj9", new[] { 0, 2, 4, 7, 11 }, true),
+        ("m9", new[] { 0, 2, 3, 7, 10 }, true),
+        ("11", new[] { 0, 2, 4, 5, 7, 10 }, true),
+        ("m11", new[] { 0, 2, 3, 5, 7, 10 }, true),
+        ("13", new[] { 0, 2, 4, 7, 9, 10 }, true)
+    };
+
     public static double MidiToFrequency(int midiNote)
     {
         return 440.0 * Math.Pow(2.0, (midiNote - 69) / 12.0);
@@ -144,6 +184,72 @@ public static class MusicTheory
     {
         int pc = ((midiNote % 12) + 12) % 12;
         return NoteNamesRu[pc];
+    }
+
+    public static string RecognizeChord(IEnumerable<int> midiNotes)
+    {
+        var ordered = midiNotes.OrderBy(n => n).ToList();
+        if (ordered.Count == 0) return "—";
+
+        int bassPc = ((ordered[0] % 12) + 12) % 12;
+        var pitchClasses = ordered.Select(n => ((n % 12) + 12) % 12).Distinct().ToList();
+
+        if (pitchClasses.Count == 1)
+        {
+            return $"{NoteNamesSharp[bassPc]} (унисон)";
+        }
+
+        // Проверяем кандидатов на тонику: сначала басовую ноту, затем остальные звуки аккорда
+        var candidateRoots = new List<int> { bassPc };
+        foreach (int pc in pitchClasses)
+        {
+            if (pc != bassPc) candidateRoots.Add(pc);
+        }
+
+        string? bestName = null;
+        int bestScore = int.MinValue;
+
+        foreach (int rootPc in candidateRoots)
+        {
+            var intervals = new HashSet<int>(pitchClasses.Select(pc => (pc - rootPc + 12) % 12));
+
+            foreach (var (suffix, template, allowOmittedFifth) in ChordTemplates)
+            {
+                bool exactMatch = intervals.SetEquals(template);
+                bool noFifthMatch = false;
+
+                if (!exactMatch && allowOmittedFifth && template.Contains(7) && !intervals.Contains(7))
+                {
+                    var withoutFifth = new HashSet<int>(template.Where(iv => iv != 7));
+                    noFifthMatch = intervals.SetEquals(withoutFifth);
+                }
+
+                if (!exactMatch && !noFifthMatch) continue;
+
+                int score = 100 - template.Length * 2;
+                if (exactMatch) score += 25;
+                if (rootPc == bassPc) score += 40;
+                if (suffix is "" or "m" or "7" or "m7" or "maj7" or "sus2" or "sus4") score += 10;
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    string rootName = NoteNamesSharp[rootPc];
+                    bestName = rootPc == bassPc
+                        ? $"{rootName}{suffix}"
+                        : $"{rootName}{suffix}/{NoteNamesSharp[bassPc]}";
+                }
+            }
+        }
+
+        if (bestName != null)
+        {
+            return bestName;
+        }
+
+        // Если набор нот нестандартный (кластер/интервал), выводим состав ступеней от баса
+        var noteList = pitchClasses.Select(pc => NoteNamesSharp[pc]);
+        return $"Созвучие ({string.Join("–", noteList)})";
     }
 
     public static string GetDrumName(int midiNote)
