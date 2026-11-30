@@ -1,0 +1,4154 @@
+{
+  "id": "kino_pachka_sigaret",
+  "title": "Кино — Пачка сигарет",
+  "subtitle": "Виктор Цой • Ми минор (Am–C–D–Em)",
+  "guitarBaseFret": 0,
+  "notes": [
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "Am",
+      "durationMs": 360,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "~",
+      "durationMs": 260,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "C",
+      "durationMs": 360,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "E5",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "~",
+      "durationMs": 260,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "D",
+      "durationMs": 360,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "D5",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "~",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "~",
+      "durationMs": 260,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "G4",
+      "lyric": "~",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "B4",
+      "lyric": "~",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "G4",
+      "lyric": "~",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "!",
+      "durationMs": 440,
+      "pauseMs": 280,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "Я",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "си-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "-жу",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "и",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "смот-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-рю",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "в чу-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-жо-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-е",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "не-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-бо",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "из",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "чу-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "A4",
+      "lyric": "-жо-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-го",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "F#4",
+      "lyric": "ок-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 2
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "-на,",
+      "durationMs": 520,
+      "pauseMs": 240,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "И",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "не",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "ви-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-жу",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "ни",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "од-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "-ной",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "зна-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-ко-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-мой",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "звез-",
+      "durationMs": 340,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "-ды.",
+      "durationMs": 560,
+      "pauseMs": 260,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "Я",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "хо-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "-дил",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "по",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "всем",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "до-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "-ро-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-гам",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "и",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "ту-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-да,",
+      "durationMs": 280,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "и",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "сю-",
+      "durationMs": 280,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "G4"
+      ],
+      "lyric": "-да,",
+      "durationMs": 520,
+      "pauseMs": 240,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "О-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "-бер-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "-нул-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-ся",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "и",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "не",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "смог",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "раз-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-гля-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-деть",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "сле-",
+      "durationMs": 340,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "-ды.",
+      "durationMs": 600,
+      "pauseMs": 320,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "Но",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "ес-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "-ли",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "есть",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "в кар-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "-ма-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-не",
+      "durationMs": 240,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "пач-",
+      "durationMs": 280,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-ка",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "си-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-га-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4",
+        "A4"
+      ],
+      "lyric": "-рет,",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 460,
+      "pauseMs": 220,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "Зна-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "-чит,",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "всё",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "не",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "так",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "уж",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "пло-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "-хо",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "на",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "се-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-год-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-няш-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "день,",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 460,
+      "pauseMs": 220,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "И",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "би-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "-лет",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "на",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "са-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "-мо-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-лёт",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "с се-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-реб-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-рис-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-тым",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "кры-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "-лом,",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 460,
+      "pauseMs": 220,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "Что,",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "взле-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "-я,",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "ос-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "-тав-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-ля-ет",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "зем-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "-ле",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "лишь",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "тень.",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 620,
+      "pauseMs": 320,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "Am",
+      "durationMs": 360,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "~",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "~",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "C",
+      "durationMs": 360,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "~",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "~",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "D",
+      "durationMs": 380,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 540,
+      "pauseMs": 280,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "И",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "ник-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "-то",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "не",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "хо-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-тел",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "быть",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "ви-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-но-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-ва-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-тым",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "без",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "ви-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "-на,",
+      "durationMs": 520,
+      "pauseMs": 240,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "И",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "ник-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "-то",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "не",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "хо-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-тел",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "ру-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-ка-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-ми",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "жар",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "заг-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "-ре-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "-бать,",
+      "durationMs": 520,
+      "pauseMs": 240,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "А",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "без",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "му-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-зы-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-ки",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "на",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "ми-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-ру",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "смерть",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "не",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "крас-",
+      "durationMs": 340,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "-на,",
+      "durationMs": 520,
+      "pauseMs": 240,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "А",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "A4",
+      "lyric": "без",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "C5",
+      "lyric": "му-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-зы-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-ки",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "не",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "lyric": "хо-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 3
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-чет-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-ся",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "про-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "-па-",
+      "durationMs": 340,
+      "pauseMs": 50,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "-дать.",
+      "durationMs": 600,
+      "pauseMs": 320,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "Но",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "ес-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "-ли",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "есть",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "в кар-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "-ма-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-не",
+      "durationMs": 240,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "пач-",
+      "durationMs": 280,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-ка",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "си-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-га-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4",
+        "A4"
+      ],
+      "lyric": "-рет,",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 5
+        },
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 7
+        },
+        {
+          "string": 2,
+          "fret": 7
+        },
+        {
+          "string": 1,
+          "fret": 5
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 460,
+      "pauseMs": 220,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "Зна-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "-чит,",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "всё",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "не",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "так",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "уж",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "пло-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "-хо",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "на",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "се-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-год-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "-няш-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "день,",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 460,
+      "pauseMs": 220,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "И",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "би-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "-лет",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "на",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "са-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "-мо-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-лёт",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "с се-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "C5",
+      "lyric": "-реб-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-рис-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "-тым",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "G4",
+      "lyric": "кры-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "-лом,",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 460,
+      "pauseMs": 220,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "Что,",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A3",
+        "C4",
+        "E4",
+        "E5"
+      ],
+      "lyric": "взле-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 7
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 12
+        }
+      ]
+    },
+    {
+      "note": "E5",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "E5",
+      "lyric": "-я,",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "D5",
+      "lyric": "ос-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "C5",
+      "lyric": "-тав-",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-ля-ет",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "G3",
+        "C4",
+        "E4",
+        "C5"
+      ],
+      "lyric": "зем-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 5
+        },
+        {
+          "string": 3,
+          "fret": 5
+        },
+        {
+          "string": 2,
+          "fret": 5
+        },
+        {
+          "string": 1,
+          "fret": 8
+        }
+      ]
+    },
+    {
+      "note": "B4",
+      "lyric": "-ле",
+      "durationMs": 240,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "A4",
+      "lyric": "лишь",
+      "durationMs": 260,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "тень.",
+      "durationMs": 420,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 620,
+      "pauseMs": 320,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "Am",
+      "durationMs": 380,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "C",
+      "durationMs": 380,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "D",
+      "durationMs": 380,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em",
+      "durationMs": 440,
+      "pauseMs": 180,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "Am",
+      "notes": [
+        "A2",
+        "E3",
+        "A3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "Am",
+      "durationMs": 380,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 0
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "C",
+      "notes": [
+        "C3",
+        "E3",
+        "G3",
+        "C4",
+        "E4"
+      ],
+      "lyric": "C",
+      "durationMs": 380,
+      "pauseMs": 60,
+      "guitar": [
+        {
+          "string": 5,
+          "fret": 3
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 1
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    },
+    {
+      "chord": "D",
+      "notes": [
+        "D3",
+        "A3",
+        "D4",
+        "F#4"
+      ],
+      "lyric": "D",
+      "durationMs": 420,
+      "pauseMs": 80,
+      "guitar": [
+        {
+          "string": 4,
+          "fret": 0
+        },
+        {
+          "string": 3,
+          "fret": 2
+        },
+        {
+          "string": 2,
+          "fret": 3
+        },
+        {
+          "string": 1,
+          "fret": 2
+        }
+      ]
+    },
+    {
+      "chord": "Em",
+      "notes": [
+        "E2",
+        "B2",
+        "E3",
+        "G3",
+        "B3",
+        "E4"
+      ],
+      "lyric": "Em!",
+      "durationMs": 880,
+      "pauseMs": 0,
+      "guitar": [
+        {
+          "string": 6,
+          "fret": 0
+        },
+        {
+          "string": 5,
+          "fret": 2
+        },
+        {
+          "string": 4,
+          "fret": 2
+        },
+        {
+          "string": 3,
+          "fret": 0
+        },
+        {
+          "string": 2,
+          "fret": 0
+        },
+        {
+          "string": 1,
+          "fret": 0
+        }
+      ]
+    }
+  ]
+}

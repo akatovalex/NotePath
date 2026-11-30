@@ -1,0 +1,1352 @@
+{
+  "id": "imperial_march_full",
+  "title": "Имперский марш (полный)",
+  "subtitle": "Джон Уильямс • Соль минор",
+  "guitarBaseFret": 1,
+  "notes": [
+    {
+      "note": "G3",
+      "lyric": "Бум",
+      "durationMs": 340,
+      "pauseMs": 80,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "бум",
+      "durationMs": 340,
+      "pauseMs": 80,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "бум",
+      "durationMs": 340,
+      "pauseMs": 80,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "та-",
+      "durationMs": 250,
+      "pauseMs": 40,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "-дам",
+      "durationMs": 130,
+      "pauseMs": 40,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "бум",
+      "durationMs": 340,
+      "pauseMs": 80,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "бум",
+      "durationMs": 340,
+      "pauseMs": 80,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "бум",
+      "durationMs": 340,
+      "pauseMs": 80,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "та-",
+      "durationMs": 250,
+      "pauseMs": 40,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G3",
+      "lyric": "-дам!",
+      "durationMs": 130,
+      "pauseMs": 220,
+      "string": 3,
+      "fret": 0
+    },
+    {
+      "note": "G4",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-там",
+      "durationMs": 360,
+      "pauseMs": 80,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там!",
+      "durationMs": 480,
+      "pauseMs": 320,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "D5",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "D5",
+      "lyric": "-та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "D5",
+      "lyric": "-там",
+      "durationMs": 360,
+      "pauseMs": 80,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "Eb5",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 11
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "F#4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там!",
+      "durationMs": 480,
+      "pauseMs": 320,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G5",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "G4",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G5",
+      "lyric": "та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "F#5",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40
+    },
+    {
+      "note": "F5",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40
+    },
+    {
+      "note": "E5",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Eb5",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 11
+    },
+    {
+      "note": "E5",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Ab4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 4
+    },
+    {
+      "note": "C#5",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 9
+    },
+    {
+      "note": "C5",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "Bb4",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "A4",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "F#4",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "F#4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Bb4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "D5",
+      "lyric": "там!",
+      "durationMs": 480,
+      "pauseMs": 320,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "G5",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "G4",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G5",
+      "lyric": "та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "F#5",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40
+    },
+    {
+      "note": "F5",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40
+    },
+    {
+      "note": "E5",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Eb5",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 11
+    },
+    {
+      "note": "E5",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Ab4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 4
+    },
+    {
+      "note": "C#5",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 9
+    },
+    {
+      "note": "C5",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "Bb4",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "A4",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "F#4",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там!",
+      "durationMs": 520,
+      "pauseMs": 340,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Bb4",
+      "lyric": "Та-а-",
+      "durationMs": 520,
+      "pauseMs": 80,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "D4",
+      "lyric": "-дам...",
+      "durationMs": 580,
+      "pauseMs": 280,
+      "string": 2,
+      "fret": 3
+    },
+    {
+      "note": "C5",
+      "lyric": "Та-а-",
+      "durationMs": 520,
+      "pauseMs": 80,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "Ab4",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 4
+    },
+    {
+      "note": "F4",
+      "lyric": "та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 1
+    },
+    {
+      "note": "E4",
+      "lyric": "-дам...",
+      "durationMs": 580,
+      "pauseMs": 280,
+      "string": 1,
+      "fret": 0
+    },
+    {
+      "note": "D5",
+      "lyric": "Та-а-",
+      "durationMs": 500,
+      "pauseMs": 70,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "F#4",
+      "lyric": "-дам,",
+      "durationMs": 480,
+      "pauseMs": 180,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "G4",
+      "lyric": "та-",
+      "durationMs": 300,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "A4",
+      "lyric": "-та-",
+      "durationMs": 300,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-та-",
+      "durationMs": 300,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "C5",
+      "lyric": "-там,",
+      "durationMs": 300,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "C#5",
+      "lyric": "та-",
+      "durationMs": 300,
+      "pauseMs": 50,
+      "string": 1,
+      "fret": 9
+    },
+    {
+      "note": "D5",
+      "lyric": "-дам!",
+      "durationMs": 520,
+      "pauseMs": 320,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "G4",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-там",
+      "durationMs": 360,
+      "pauseMs": 80,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там!",
+      "durationMs": 480,
+      "pauseMs": 320,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "D5",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "D5",
+      "lyric": "-та-",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "D5",
+      "lyric": "-там",
+      "durationMs": 360,
+      "pauseMs": 80,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "Eb5",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 11
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "F#4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там!",
+      "durationMs": 480,
+      "pauseMs": 320,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G5",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "G4",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G5",
+      "lyric": "та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "F#5",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40
+    },
+    {
+      "note": "F5",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40
+    },
+    {
+      "note": "E5",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Eb5",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 11
+    },
+    {
+      "note": "E5",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Ab4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 4
+    },
+    {
+      "note": "C#5",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 9
+    },
+    {
+      "note": "C5",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "Bb4",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "A4",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "F#4",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "F#4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Bb4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "D5",
+      "lyric": "там!",
+      "durationMs": 480,
+      "pauseMs": 320,
+      "string": 1,
+      "fret": 10
+    },
+    {
+      "note": "G5",
+      "lyric": "Та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "G4",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G5",
+      "lyric": "та-",
+      "durationMs": 360,
+      "pauseMs": 60
+    },
+    {
+      "note": "F#5",
+      "lyric": "-та-",
+      "durationMs": 260,
+      "pauseMs": 40
+    },
+    {
+      "note": "F5",
+      "lyric": "-там,",
+      "durationMs": 140,
+      "pauseMs": 40
+    },
+    {
+      "note": "E5",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Eb5",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 11
+    },
+    {
+      "note": "E5",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 12
+    },
+    {
+      "note": "Ab4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 4
+    },
+    {
+      "note": "C#5",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 9
+    },
+    {
+      "note": "C5",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 8
+    },
+    {
+      "note": "B4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 7
+    },
+    {
+      "note": "Bb4",
+      "lyric": "ти-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "A4",
+      "lyric": "-ри-",
+      "durationMs": 120,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 5
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-там!",
+      "durationMs": 220,
+      "pauseMs": 180,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "F#4",
+      "lyric": "-там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 2,
+      "fret": 7
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам,",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там,",
+      "durationMs": 360,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 260,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 140,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там!",
+      "durationMs": 520,
+      "pauseMs": 340,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "Та-",
+      "durationMs": 340,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 250,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 130,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "там,",
+      "durationMs": 340,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "Eb4",
+      "lyric": "та-",
+      "durationMs": 250,
+      "pauseMs": 40,
+      "string": 2,
+      "fret": 4
+    },
+    {
+      "note": "Bb4",
+      "lyric": "-дам",
+      "durationMs": 130,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 6
+    },
+    {
+      "note": "G4",
+      "lyric": "та-",
+      "durationMs": 220,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-та-",
+      "durationMs": 130,
+      "pauseMs": 30,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "-там,",
+      "durationMs": 130,
+      "pauseMs": 40,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "там,",
+      "durationMs": 340,
+      "pauseMs": 60,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "там,",
+      "durationMs": 340,
+      "pauseMs": 80,
+      "string": 1,
+      "fret": 3
+    },
+    {
+      "note": "G4",
+      "lyric": "ТАМ!",
+      "durationMs": 760,
+      "pauseMs": 0,
+      "string": 1,
+      "fret": 3
+    }
+  ]
+}

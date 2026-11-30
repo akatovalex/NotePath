@@ -12,6 +12,7 @@ public static class SongLoaderService
     private const long MaxSongFileBytes = 512 * 1024; // 512 KB
     private const int MaxSongsPerFolder = 64;
     private const int MaxStepsPerSong = 1000;
+    private const int MaxSimultaneousNotes = 6;
 
     private static readonly JsonDocumentOptions DocOptions = new()
     {
@@ -90,7 +91,6 @@ public static class SongLoaderService
         }
         catch
         {
-            // Даже если не удалось скопировать в кэш, песня всё равно загружена в текущую сессию
         }
 
         return true;
@@ -140,11 +140,11 @@ public static class SongLoaderService
             title = title.Trim();
 
             string id = GetString(root, "id")?.Trim() ?? $"custom_{SanitizeFileName(title)}";
-            int baseFret = Math.Clamp(GetInt(root, "guitarBaseFret") ?? 1, 0, 5);
+            int baseFret = Math.Clamp(GetInt(root, "guitarBaseFret") ?? 0, 0, 5);
 
             if (!root.TryGetProperty("notes", out var notesEl) || notesEl.ValueKind != JsonValueKind.Array)
             {
-                errorMessage = "Отсутствует массив нот \"notes\".";
+                errorMessage = "Отсутствует массив шагов \"notes\".";
                 return false;
             }
 
@@ -157,7 +157,7 @@ public static class SongLoaderService
 
                 if (!TryParseNoteStep(item, baseFret, out var step, out string stepErr) || step == null)
                 {
-                    errorMessage = $"Ошибка в ноте #{index}: {stepErr}";
+                    errorMessage = $"Ошибка в шаге #{index}: {stepErr}";
                     return false;
                 }
 
@@ -166,7 +166,7 @@ public static class SongLoaderService
 
             if (steps.Count == 0)
             {
-                errorMessage = "Массив \"notes\" не содержит ни одной ноты.";
+                errorMessage = "Массив \"notes\" не содержит ни одного шага.";
                 return false;
             }
 
@@ -175,7 +175,7 @@ public static class SongLoaderService
             {
                 Id = id,
                 Title = title,
-                Subtitle = $"{author.Trim()} • {steps.Count} нот",
+                Subtitle = $"{author.Trim()} • {steps.Count} шаг.",
                 RecommendedGuitarBaseFret = baseFret,
                 IsCustom = true,
                 Steps = steps
@@ -203,13 +203,12 @@ public static class SongLoaderService
         step = null;
         error = string.Empty;
 
-        // Короткий формат: элемент массива — строка ("A4", "F#4") или число (69)
-        if (item.ValueKind == JsonValueKind.String)
+        // 1. Сокращённый формат одиночной ноты: строка ("A4") или MIDI-число (69)
+        if (item.ValueKind == JsonValueKind.String || item.ValueKind == JsonValueKind.Number)
         {
-            string? noteStr = item.GetString();
-            if (!MusicTheory.TryParseNoteNameToMidi(noteStr ?? string.Empty, out int midi))
+            if (!TryParseSingleMidiValue(item, out int midi))
             {
-                error = $"неизвестная нота \"{noteStr}\".";
+                error = "некорректная нота или MIDI-код (допустимо 21..108).";
                 return false;
             }
             var pos = MusicTheory.FindBestGuitarPosition(midi, baseFret);
@@ -217,75 +216,189 @@ public static class SongLoaderService
             return true;
         }
 
-        if (item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out int rawMidi))
+        // 2. Сокращённый аккордовый формат: массив нот ["C4", "E4", "G4"] (до 6 нот)
+        if (item.ValueKind == JsonValueKind.Array)
         {
-            if (rawMidi is < 21 or > 108)
+            if (!TryParseMidiArray(item, out var midiList, out error))
             {
-                error = $"MIDI-нота {rawMidi} вне диапазона 21..108.";
                 return false;
             }
-            var pos = MusicTheory.FindBestGuitarPosition(rawMidi, baseFret);
-            step = new SongNoteStep(rawMidi, string.Empty, pos.StringIndex, pos.Fret);
+            var gPositions = MusicTheory.MapChordToGuitarPositions(midiList, baseFret);
+            step = new SongNoteStep(midiList, string.Empty, gPositions);
             return true;
         }
 
         if (item.ValueKind != JsonValueKind.Object)
         {
-            error = "ожидался объект, строка или число.";
+            error = "ожидался объект, массив нот, строка или число.";
             return false;
         }
 
-        int midiNote = 0;
-        bool hasMidi = false;
+        // 3. Объектный формат (одиночная нота или аккорд до 6 нот)
+        var parsedNotes = new List<int>();
 
-        if (item.TryGetProperty("note", out var noteProp))
+        if (item.TryGetProperty("notes", out var notesArrProp) && notesArrProp.ValueKind == JsonValueKind.Array)
         {
-            if (noteProp.ValueKind == JsonValueKind.String &&
-                MusicTheory.TryParseNoteNameToMidi(noteProp.GetString() ?? string.Empty, out midiNote))
+            if (!TryParseMidiArray(notesArrProp, out parsedNotes, out error))
             {
-                hasMidi = true;
-            }
-            else if (noteProp.ValueKind == JsonValueKind.Number && noteProp.TryGetInt32(out midiNote) && midiNote is >= 21 and <= 108)
-            {
-                hasMidi = true;
+                return false;
             }
         }
-        else if (item.TryGetProperty("midi", out var midiProp) &&
-                 midiProp.ValueKind == JsonValueKind.Number &&
-                 midiProp.TryGetInt32(out midiNote) &&
-                 midiNote is >= 21 and <= 108)
+        else if (item.TryGetProperty("note", out var noteProp))
         {
-            hasMidi = true;
+            if (noteProp.ValueKind == JsonValueKind.Array)
+            {
+                if (!TryParseMidiArray(noteProp, out parsedNotes, out error)) return false;
+            }
+            else if (TryParseSingleMidiValue(noteProp, out int singleMidi))
+            {
+                parsedNotes.Add(singleMidi);
+            }
+            else
+            {
+                error = "некорректное значение поля \"note\".";
+                return false;
+            }
+        }
+        else if (item.TryGetProperty("midi", out var midiProp))
+        {
+            if (midiProp.ValueKind == JsonValueKind.Array)
+            {
+                if (!TryParseMidiArray(midiProp, out parsedNotes, out error)) return false;
+            }
+            else if (TryParseSingleMidiValue(midiProp, out int singleMidi))
+            {
+                parsedNotes.Add(singleMidi);
+            }
+            else
+            {
+                error = "некорректное значение поля \"midi\".";
+                return false;
+            }
         }
 
-        if (!hasMidi)
+        if (parsedNotes.Count == 0)
         {
-            error = "некорректное или отсутствующее поле \"note\" / \"midi\".";
+            error = "не указаны ноты (\"note\", \"notes\" или \"midi\").";
             return false;
         }
 
         string lyric = GetString(item, "lyric") ?? string.Empty;
         if (lyric.Length > 24) lyric = lyric[..24];
 
-        int durationMs = GetInt(item, "durationMs") ?? GetInt(item, "duration") ?? 280;
-        int pauseMs = GetInt(item, "pauseMs") ?? GetInt(item, "pause") ?? 50;
+        string? chordLabel = GetString(item, "chord");
+        if (chordLabel != null && chordLabel.Length > 18) chordLabel = chordLabel[..18];
 
-        int? humanString = GetInt(item, "string");
-        int? fret = GetInt(item, "fret");
+        int durationMs = GetInt(item, "durationMs") ?? GetInt(item, "duration") ?? (parsedNotes.Count > 1 ? 480 : 280);
+        int pauseMs = GetInt(item, "pauseMs") ?? GetInt(item, "pause") ?? (parsedNotes.Count > 1 ? 90 : 50);
 
-        GuitarPosition gPos;
-        if (humanString.HasValue && humanString.Value is >= 1 and <= 6 &&
-            fret.HasValue && fret.Value is >= 0 and <= 12)
+        // Разбор гитарной аппликатуры (массив "guitar": [{"string": 1..6, "fret": 0..12}, ...] или одиночные "string"/"fret")
+        var guitarPositions = new List<GuitarPosition>();
+        if (item.TryGetProperty("guitar", out var guitarArrProp) && guitarArrProp.ValueKind == JsonValueKind.Array)
         {
-            gPos = new GuitarPosition(6 - humanString.Value, fret.Value);
+            var usedStrings = new HashSet<int>();
+            foreach (var gItem in guitarArrProp.EnumerateArray())
+            {
+                if (guitarPositions.Count >= MaxSimultaneousNotes) break;
+                if (gItem.ValueKind != JsonValueKind.Object)
+                {
+                    error = "каждый элемент в \"guitar\" должен быть объектом {\"string\": 1..6, \"fret\": 0..12}.";
+                    return false;
+                }
+
+                int? strHuman = GetInt(gItem, "string");
+                int? fretVal = GetInt(gItem, "fret");
+                if (!strHuman.HasValue || strHuman.Value is < 1 or > 6 || !fretVal.HasValue || fretVal.Value is < 0 or > 12)
+                {
+                    error = "в \"guitar\" допустимы \"string\": 1..6 и \"fret\": 0..12.";
+                    return false;
+                }
+
+                int strIdx = 6 - strHuman.Value;
+                if (!usedStrings.Add(strIdx))
+                {
+                    error = $"струна {strHuman.Value} указана дважды в одном шаге.";
+                    return false;
+                }
+
+                guitarPositions.Add(new GuitarPosition(strIdx, fretVal.Value));
+            }
         }
         else
         {
-            gPos = MusicTheory.FindBestGuitarPosition(midiNote, baseFret);
+            int? humanString = GetInt(item, "string");
+            int? fret = GetInt(item, "fret");
+            if (humanString.HasValue && humanString.Value is >= 1 and <= 6 &&
+                fret.HasValue && fret.Value is >= 0 and <= 12)
+            {
+                guitarPositions.Add(new GuitarPosition(6 - humanString.Value, fret.Value));
+            }
+            else
+            {
+                guitarPositions.AddRange(MusicTheory.MapChordToGuitarPositions(parsedNotes, baseFret));
+            }
         }
 
-        step = new SongNoteStep(midiNote, lyric, gPos.StringIndex, gPos.Fret, durationMs, pauseMs);
+        if (parsedNotes.Count == 1 && guitarPositions.Count == 1 && string.IsNullOrWhiteSpace(chordLabel))
+        {
+            var gp = guitarPositions[0];
+            step = new SongNoteStep(parsedNotes[0], lyric, gp.StringIndex, gp.Fret, durationMs, pauseMs);
+        }
+        else
+        {
+            step = new SongNoteStep(parsedNotes, lyric, guitarPositions, chordLabel, durationMs, pauseMs);
+        }
+
         return true;
+    }
+
+    private static bool TryParseMidiArray(JsonElement arrayEl, out List<int> notes, out string error)
+    {
+        notes = new List<int>();
+        error = string.Empty;
+
+        foreach (var el in arrayEl.EnumerateArray())
+        {
+            if (notes.Count >= MaxSimultaneousNotes)
+            {
+                error = $"в одном шаге QTE допускается не более {MaxSimultaneousNotes} одновременных нот.";
+                return false;
+            }
+
+            if (!TryParseSingleMidiValue(el, out int midi))
+            {
+                error = "элемент массива нот должен быть названием ноты (\"C4\", \"F#4\") или числом 21..108.";
+                return false;
+            }
+
+            if (!notes.Contains(midi))
+            {
+                notes.Add(midi);
+            }
+        }
+
+        if (notes.Count == 0)
+        {
+            error = "массив нот в шаге пуст.";
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool TryParseSingleMidiValue(JsonElement el, out int midi)
+    {
+        midi = 60;
+        if (el.ValueKind == JsonValueKind.String)
+        {
+            return MusicTheory.TryParseNoteNameToMidi(el.GetString() ?? string.Empty, out midi);
+        }
+        if (el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out int num) && num is >= 21 and <= 108)
+        {
+            midi = num;
+            return true;
+        }
+        return false;
     }
 
     private static string? GetString(JsonElement obj, string propName)

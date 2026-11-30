@@ -621,11 +621,34 @@ public sealed class AudioEngine : IDisposable
                 var step = song.Steps[i];
                 onStepStarted?.Invoke(i);
 
-                int stringIdx = useGuitarStrings ? step.GuitarPos.StringIndex : -1;
-                NoteOn(step.MidiNote, timbre, 0.85, guitarStringIndex: stringIdx);
+                if (useGuitarStrings && step.GuitarPositions.Count > 0)
+                {
+                    var ordered = step.GuitarPositions.OrderBy(p => p.StringIndex).ToList();
+                    int strumDelay = ordered.Count > 1 ? 22 : 0;
+                    for (int s = 0; s < ordered.Count; s++)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        var gp = ordered[s];
+                        NoteOn(gp.MidiNote, timbre, 0.85, guitarStringIndex: gp.StringIndex);
+                        if (strumDelay > 0 && s < ordered.Count - 1)
+                        {
+                            await Task.Delay(strumDelay, ct);
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (int midi in step.MidiNotes)
+                    {
+                        NoteOn(midi, timbre, 0.84, guitarStringIndex: -1);
+                    }
+                }
 
                 await Task.Delay(step.DurationMs, ct);
-                NoteOff(step.MidiNote);
+                foreach (int midi in step.MidiNotes)
+                {
+                    NoteOff(midi);
+                }
 
                 if (step.PauseAfterMs > 0)
                 {

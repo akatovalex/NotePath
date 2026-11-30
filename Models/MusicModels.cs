@@ -54,12 +54,18 @@ public sealed class GuitarPosition
 
 public sealed class SongNoteStep
 {
-    public int MidiNote { get; init; }
+    public IReadOnlyList<int> MidiNotes { get; init; }
+    public IReadOnlyList<GuitarPosition> GuitarPositions { get; init; }
+    public string ChordLabel { get; init; } = string.Empty;
     public string Lyric { get; init; } = string.Empty;
-    public GuitarPosition GuitarPos { get; init; }
     public int DurationMs { get; init; } = 300;
     public int PauseAfterMs { get; init; } = 50;
 
+    public int PrimaryMidiNote => MidiNotes.Count > 0 ? MidiNotes[0] : 60;
+    public GuitarPosition PrimaryGuitarPos => GuitarPositions.Count > 0 ? GuitarPositions[0] : new GuitarPosition(5, 0);
+    public bool IsChord => MidiNotes.Count > 1 || GuitarPositions.Count > 1;
+
+    /// <summary>Конструктор для одиночной ноты.</summary>
     public SongNoteStep(
         int midiNote,
         string lyric,
@@ -68,9 +74,53 @@ public sealed class SongNoteStep
         int durationMs = 280,
         int pauseAfterMs = 50)
     {
-        MidiNote = midiNote;
+        MidiNotes = new[] { midiNote };
+        GuitarPositions = new[] { new GuitarPosition(guitarStringIndex, guitarFret) };
         Lyric = lyric;
-        GuitarPos = new GuitarPosition(guitarStringIndex, guitarFret);
+        DurationMs = Math.Clamp(durationMs, 60, 5000);
+        PauseAfterMs = Math.Clamp(pauseAfterMs, 0, 5000);
+    }
+
+    /// <summary>Конструктор для аккорда / усложнённого QTE (от 1 до 6 одновременных нот/струн).</summary>
+    public SongNoteStep(
+        IEnumerable<int> midiNotes,
+        string lyric,
+        IEnumerable<GuitarPosition> guitarPositions,
+        string? chordLabel = null,
+        int durationMs = 480,
+        int pauseAfterMs = 90)
+    {
+        var distinctMidi = midiNotes
+            .Where(n => n is >= 21 and <= 108)
+            .Distinct()
+            .OrderBy(n => n)
+            .Take(6)
+            .ToArray();
+
+        if (distinctMidi.Length == 0)
+        {
+            distinctMidi = new[] { 60 };
+        }
+
+        var distinctGuitar = guitarPositions
+            .Where(p => p.StringIndex is >= 0 and <= 5 && p.Fret is >= 0 and <= 12)
+            .GroupBy(p => p.StringIndex)
+            .Select(g => g.First())
+            .OrderBy(p => p.StringIndex)
+            .Take(6)
+            .ToArray();
+
+        if (distinctGuitar.Length == 0)
+        {
+            distinctGuitar = MusicTheory.MapChordToGuitarPositions(distinctMidi, preferredBaseFret: 0);
+        }
+
+        MidiNotes = distinctMidi;
+        GuitarPositions = distinctGuitar;
+        Lyric = lyric;
+        ChordLabel = !string.IsNullOrWhiteSpace(chordLabel)
+            ? chordLabel.Trim()
+            : (distinctMidi.Length > 1 ? MusicTheory.RecognizeChord(distinctMidi) : string.Empty);
         DurationMs = Math.Clamp(durationMs, 60, 5000);
         PauseAfterMs = Math.Clamp(pauseAfterMs, 0, 5000);
     }
@@ -192,7 +242,6 @@ public static class MusicTheory
             RecommendedGuitarBaseFret = 1,
             Steps = new List<SongNoteStep>
             {
-                // 1. В траве сидел кузнечик (пауза в конце фразы)
                 new(69, "В",       5, 5, 220, 45),
                 new(64, "тра-",    4, 5, 220, 45),
                 new(69, "-ве",     5, 5, 220, 45),
@@ -201,7 +250,6 @@ public static class MusicTheory
                 new(68, "куз-",    5, 4, 220, 45),
                 new(68, "-не-чик", 5, 4, 420, 290),
 
-                // 2. В траве сидел кузнечик (пауза)
                 new(68, "В",       5, 4, 220, 45),
                 new(64, "тра-",    4, 5, 220, 45),
                 new(68, "-ве",     5, 4, 220, 45),
@@ -210,7 +258,6 @@ public static class MusicTheory
                 new(69, "куз-",    5, 5, 220, 45),
                 new(69, "-не-чик", 5, 5, 420, 290),
 
-                // 3. Совсем как огуречик (пауза)
                 new(69, "Сов-",    5, 5, 220, 45),
                 new(64, "-сем",    4, 5, 220, 45),
                 new(69, "как",     5, 5, 220, 45),
@@ -219,7 +266,6 @@ public static class MusicTheory
                 new(68, "-ре-",    5, 4, 220, 45),
                 new(68, "-чик",    5, 4, 420, 290),
 
-                // 4. Зелёненький он был! (длинная пауза перед припевом)
                 new(68, "Зе-",     5, 4, 220, 45),
                 new(64, "-лё-",    4, 5, 220, 45),
                 new(68, "-нень-",  5, 4, 220, 45),
@@ -227,7 +273,6 @@ public static class MusicTheory
                 new(68, "он",      5, 4, 220, 45),
                 new(69, "был!",    5, 5, 520, 380),
 
-                // 5. Припев: Представьте себе, (пауза) представьте себе, (пауза)
                 new(69, "Пред-",   5, 5, 220, 45),
                 new(71, "-ставь-", 5, 7, 220, 45),
                 new(71, "-те",     5, 7, 220, 45),
@@ -239,7 +284,6 @@ public static class MusicTheory
                 new(72, "се-",     5, 8, 220, 45),
                 new(72, "-бе,",    5, 8, 360, 220),
 
-                // 6. Совсем как огуречик! (пауза)
                 new(72, "Сов-",    5, 8, 220, 45),
                 new(71, "-сем",    5, 7, 220, 45),
                 new(69, "как",     5, 5, 220, 45),
@@ -248,7 +292,6 @@ public static class MusicTheory
                 new(71, "-ре-",    5, 7, 220, 45),
                 new(71, "-чик!",   5, 7, 440, 300),
 
-                // 7. Представьте себе, (пауза) представьте себе, (пауза)
                 new(69, "Пред-",   5, 5, 220, 45),
                 new(71, "-ставь-", 5, 7, 220, 45),
                 new(71, "-те",     5, 7, 220, 45),
@@ -260,7 +303,6 @@ public static class MusicTheory
                 new(72, "се-",     5, 8, 220, 45),
                 new(72, "-бе,",    5, 8, 360, 220),
 
-                // 8. Зелёненький он был!
                 new(72, "Зе-",     5, 8, 220, 45),
                 new(71, "-лё-",    5, 7, 220, 45),
                 new(69, "-нень-",  5, 5, 220, 45),
@@ -274,22 +316,19 @@ public static class MusicTheory
             Id = "dog_waltz",
             Title = "Собачий вальс",
             Subtitle = "Популярная миниатюра • До мажор (47 нот)",
-            RecommendedGuitarBaseFret = 1, // Лады 2–8: C4=(3-я,5), D4=(3-я,7), E4=(2-я,5), F4=(2-я,6), G4=(1-я,3), A4=(1-я,5), B4=(1-я,7), C5=(1-я,8)
+            RecommendedGuitarBaseFret = 1,
             Steps = new List<SongNoteStep>
             {
-                // Мотив 1: A - G - C - C (пауза)
                 new(69, "Та-",  5, 5, 190, 35),
                 new(67, "-да-", 5, 3, 190, 35),
                 new(60, "-там", 2, 5, 230, 45),
                 new(60, "там!", 2, 5, 340, 260),
 
-                // Мотив 2: A - G - C - C (пауза)
                 new(69, "Та-",  5, 5, 190, 35),
                 new(67, "-да-", 5, 3, 190, 35),
                 new(60, "-там", 2, 5, 230, 45),
                 new(60, "там!", 2, 5, 340, 260),
 
-                // Мотив 3: A - G - C - A - G - C - A - G - D - D (пауза)
                 new(69, "Та-",  5, 5, 180, 30),
                 new(67, "-да-", 5, 3, 180, 30),
                 new(60, "-там", 2, 5, 210, 40),
@@ -301,19 +340,16 @@ public static class MusicTheory
                 new(62, "-там", 2, 7, 230, 45),
                 new(62, "там!", 2, 7, 360, 280),
 
-                // Мотив 4: A - G - D - D (пауза)
                 new(69, "Та-",  5, 5, 190, 35),
                 new(67, "-да-", 5, 3, 190, 35),
                 new(62, "-там", 2, 7, 230, 45),
                 new(62, "там!", 2, 7, 340, 260),
 
-                // Мотив 5: A - G - D - D (пауза)
                 new(69, "Та-",  5, 5, 190, 35),
                 new(67, "-да-", 5, 3, 190, 35),
                 new(62, "-там", 2, 7, 230, 45),
                 new(62, "там!", 2, 7, 340, 260),
 
-                // Мотив 6: A - G - D - A - G - D - A - G - C - C (пауза)
                 new(69, "Та-",  5, 5, 180, 30),
                 new(67, "-да-", 5, 3, 180, 30),
                 new(62, "-там", 2, 7, 210, 40),
@@ -325,7 +361,6 @@ public static class MusicTheory
                 new(60, "-там", 2, 5, 230, 45),
                 new(60, "там!", 2, 5, 380, 300),
 
-                // Вторая часть: нисходящий вальсовый каскад C5 -> C4
                 new(72, "Вальс", 5, 8, 260, 45),
                 new(72, "вниз",  5, 8, 220, 40),
                 new(71, "по",    5, 7, 220, 40),
@@ -335,6 +370,46 @@ public static class MusicTheory
                 new(64, "-мо",   4, 5, 220, 40),
                 new(62, "в",     2, 7, 240, 45),
                 new(60, "До!",   2, 5, 620, 0)
+            }
+        },
+        new SongDefinition
+        {
+            Id = "chord_etude_am_f_c_g",
+            Title = "Аккордовый этюд: Am – F – C – G",
+            Subtitle = "Усложнённый QTE • Аккорды до 6 струн",
+            RecommendedGuitarBaseFret = 0,
+            Steps = new List<SongNoteStep>
+            {
+                // Am (5 струн)
+                new(
+                    new[] { 45, 52, 57, 60, 64 },
+                    "Такт 1",
+                    new[] { new GuitarPosition(1,0), new GuitarPosition(2,2), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,0) },
+                    "Am", 560, 220),
+                // F (6 струн, баррэ на 1-м ладу)
+                new(
+                    new[] { 41, 48, 53, 57, 60, 65 },
+                    "Такт 2",
+                    new[] { new GuitarPosition(0,1), new GuitarPosition(1,3), new GuitarPosition(2,3), new GuitarPosition(3,2), new GuitarPosition(4,1), new GuitarPosition(5,1) },
+                    "F", 560, 220),
+                // C (5 струн)
+                new(
+                    new[] { 48, 52, 55, 60, 64 },
+                    "Такт 3",
+                    new[] { new GuitarPosition(1,3), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,1), new GuitarPosition(5,0) },
+                    "C", 560, 220),
+                // G (6 струн)
+                new(
+                    new[] { 43, 47, 50, 55, 59, 67 },
+                    "Такт 4",
+                    new[] { new GuitarPosition(0,3), new GuitarPosition(1,2), new GuitarPosition(2,0), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,3) },
+                    "G", 560, 280),
+                // Финальный Em (6 струн)
+                new(
+                    new[] { 40, 47, 52, 55, 59, 64 },
+                    "Финал",
+                    new[] { new GuitarPosition(0,0), new GuitarPosition(1,2), new GuitarPosition(2,2), new GuitarPosition(3,0), new GuitarPosition(4,0), new GuitarPosition(5,0) },
+                    "Em", 780, 0)
             }
         }
     };
@@ -347,7 +422,6 @@ public static class MusicTheory
         GuitarPosition? bestInZone = null;
         GuitarPosition? bestOverall = null;
 
-        // Предпочитаем более тонкие струны (сверху вниз от 1-й к 6-й) для мелодий
         for (int s = 5; s >= 0; s--)
         {
             int fret = midiNote - GuitarOpenStrings[s];
@@ -363,6 +437,47 @@ public static class MusicTheory
         }
 
         return bestInZone ?? bestOverall ?? new GuitarPosition(5, 0);
+    }
+
+    /// <summary>Распределяет аккорд (1..6 нот) по разным струнам гитары от басов к верхним струнам.</summary>
+    public static GuitarPosition[] MapChordToGuitarPositions(IReadOnlyList<int> sortedMidiNotes, int preferredBaseFret = 0)
+    {
+        var usedStrings = new HashSet<int>();
+        var result = new List<GuitarPosition>(sortedMidiNotes.Count);
+
+        foreach (int midi in sortedMidiNotes.OrderBy(n => n).Take(6))
+        {
+            GuitarPosition? bestInZone = null;
+            GuitarPosition? bestAny = null;
+
+            for (int s = 0; s < 6; s++)
+            {
+                if (usedStrings.Contains(s)) continue;
+                int fret = midi - GuitarOpenStrings[s];
+                if (fret is < 0 or > 12) continue;
+
+                var pos = new GuitarPosition(s, fret);
+                bestAny ??= pos;
+                if (fret == 0 || (fret >= preferredBaseFret + 1 && fret <= preferredBaseFret + 7))
+                {
+                    bestInZone ??= pos;
+                }
+            }
+
+            var chosen = bestInZone ?? bestAny;
+            if (chosen != null)
+            {
+                usedStrings.Add(chosen.StringIndex);
+                result.Add(chosen);
+            }
+        }
+
+        if (result.Count == 0 && sortedMidiNotes.Count > 0)
+        {
+            result.Add(FindBestGuitarPosition(sortedMidiNotes[0], preferredBaseFret));
+        }
+
+        return result.OrderBy(p => p.StringIndex).ToArray();
     }
 
     public static bool TryParseNoteNameToMidi(string raw, out int midiNote)
@@ -579,7 +694,6 @@ public static class MusicTheory
 
     public static readonly List<ChordDiagramPreset> GuitarChordPresets = new()
     {
-        // --- МАЖОРНЫЕ ---
         new ChordDiagramPreset
         {
             Name = "C", Category = "Мажорные",
@@ -627,7 +741,6 @@ public static class MusicTheory
             GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,4), new GuitarPosition(3,4), new GuitarPosition(4,4), new GuitarPosition(5,2) }
         },
 
-        // --- МИНОРНЫЕ ---
         new ChordDiagramPreset
         {
             Name = "Cm", Category = "Минорные",
@@ -675,7 +788,6 @@ public static class MusicTheory
             GuitarShape = new[] { new GuitarPosition(1,2), new GuitarPosition(2,4), new GuitarPosition(3,4), new GuitarPosition(4,3), new GuitarPosition(5,2) }
         },
 
-        // --- СЛОЖНЫЕ И ДЖАЗОВЫЕ ---
         new ChordDiagramPreset
         {
             Name = "C7", Category = "Сложные",

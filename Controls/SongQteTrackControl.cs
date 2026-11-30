@@ -11,21 +11,24 @@ public sealed class SongQteTrackControl : FrameworkElement
 {
     public sealed class QteVisualItem
     {
-        public int MidiNote { get; init; }
+        public IReadOnlyList<int> MidiNotes { get; init; } = Array.Empty<int>();
         public string NoteLabel { get; init; } = string.Empty;
+        public string SubNotesLabel { get; init; } = string.Empty;
         public string Lyric { get; init; } = string.Empty;
         public string KeyHint { get; init; } = string.Empty;
+        public int TargetCount { get; init; } = 1;
         public bool HasPauseAfter { get; init; }
     }
 
-    private const double CardWidth = 76.0;
-    private const double CardSpacing = 86.0;
-    private const double HitZoneCenterX = 132.0;
+    private const double CardWidth = 96.0;
+    private const double CardSpacing = 108.0;
+    private const double HitZoneCenterX = 142.0;
 
     private readonly List<QteVisualItem> _items = new();
     private readonly DispatcherTimer _animTimer = new();
 
     private int _currentIndex;
+    private int _currentMatchedCount;
     private bool _showKeyHints = true;
     private double _slideOffsetPx;
     private double _flashIntensity;
@@ -48,7 +51,7 @@ public sealed class SongQteTrackControl : FrameworkElement
     {
         Focusable = false;
         SnapsToDevicePixels = true;
-        Height = 96;
+        Height = 104;
 
         _animTimer.Interval = TimeSpan.FromMilliseconds(16);
         _animTimer.Tick += OnAnimationTick;
@@ -59,15 +62,26 @@ public sealed class SongQteTrackControl : FrameworkElement
         _items.Clear();
         _items.AddRange(items);
         _currentIndex = Math.Clamp(currentIndex, 0, _items.Count);
+        _currentMatchedCount = 0;
         _slideOffsetPx = 0.0;
         _flashIntensity = 0.0;
         _animTimer.Stop();
         InvalidateVisual();
     }
 
+    public void UpdatePartialProgress(int matchedCount)
+    {
+        _currentMatchedCount = Math.Max(0, matchedCount);
+        _lastFlashWasHit = true;
+        _flashIntensity = 0.55;
+        if (!_animTimer.IsEnabled) _animTimer.Start();
+        InvalidateVisual();
+    }
+
     public void AdvanceWithHit(int newIndex)
     {
         _currentIndex = Math.Clamp(newIndex, 0, _items.Count);
+        _currentMatchedCount = 0;
         _slideOffsetPx = CardSpacing;
         _lastFlashWasHit = true;
         _flashIntensity = 1.0;
@@ -138,7 +152,7 @@ public sealed class SongQteTrackControl : FrameworkElement
         byte zoneAlpha = (byte)(24 + _flashIntensity * 55);
         byte borderAlpha = (byte)(130 + _flashIntensity * 125);
 
-        var hitZoneRect = new Rect(HitZoneCenterX - CardWidth * 0.5 - 4, 6, CardWidth + 8, h - 12);
+        var hitZoneRect = new Rect(HitZoneCenterX - CardWidth * 0.5 - 4, 5, CardWidth + 8, h - 10);
         dc.DrawRoundedRectangle(
             new SolidColorBrush(Color.FromArgb(zoneAlpha, zoneColor.R, zoneColor.G, zoneColor.B)),
             new Pen(new SolidColorBrush(Color.FromArgb(borderAlpha, zoneColor.R, zoneColor.G, zoneColor.B)), 1.8),
@@ -147,7 +161,7 @@ public sealed class SongQteTrackControl : FrameworkElement
 
         var qteLabel = new FormattedText("ИГРАЙ", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, 8.5,
             new SolidColorBrush(Color.FromRgb(165, 180, 252)), dpi);
-        dc.DrawText(qteLabel, new Point(HitZoneCenterX - qteLabel.Width * 0.5, 8));
+        dc.DrawText(qteLabel, new Point(HitZoneCenterX - qteLabel.Width * 0.5, 7));
 
         if (_items.Count == 0) return;
 
@@ -169,8 +183,9 @@ public sealed class SongQteTrackControl : FrameworkElement
             double opacity = isPast ? 0.32 : 1.0;
 
             var item = _items[i];
-            double cardH = _showKeyHints ? 68.0 : 54.0;
-            double cardTop = (h - cardH) * 0.5 + 3.0;
+            bool isMulti = item.TargetCount > 1;
+            double cardH = _showKeyHints ? 76.0 : 60.0;
+            double cardTop = (h - cardH) * 0.5 + 4.0;
             var cardRect = new Rect(cx - CardWidth * 0.5, cardTop, CardWidth, cardH);
 
             Brush cardBg = isCurrent
@@ -178,40 +193,67 @@ public sealed class SongQteTrackControl : FrameworkElement
                 : new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 24, 28, 39));
 
             Pen cardBorder = isCurrent
-                ? new Pen(new SolidColorBrush(Color.FromRgb(129, 140, 248)), 1.6)
+                ? new Pen(new SolidColorBrush(isMulti ? Color.FromRgb(245, 158, 11) : Color.FromRgb(129, 140, 248)), 1.6)
                 : new Pen(new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 46, 54, 74)), 1.0);
 
             dc.DrawRoundedRectangle(cardBg, cardBorder, cardRect, 6, 6);
 
-            // Вертикальный маркер паузы между фразами
             if (item.HasPauseAfter)
             {
                 double pauseX = cx + CardSpacing * 0.5;
                 dc.DrawLine(pausePen, new Point(pauseX, cardTop + 4), new Point(pauseX, cardRect.Bottom - 4));
             }
 
-            if (!string.IsNullOrEmpty(item.Lyric))
+            // Верхняя строка: слог + индикатор прогресса многоклавишного аккорда (например, 2/5)
+            string topText = item.Lyric;
+            if (isMulti)
             {
-                var lyricBrush = new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 148, 163, 184));
-                var ftLyric = new FormattedText(item.Lyric, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 10, lyricBrush, dpi);
-                dc.DrawText(ftLyric, new Point(cx - ftLyric.Width * 0.5, cardTop + 4));
+                string countTag = isCurrent ? $"{_currentMatchedCount}/{item.TargetCount}" : $"{item.TargetCount} нот";
+                topText = string.IsNullOrEmpty(topText) ? countTag : $"{topText} ({countTag})";
             }
 
+            if (!string.IsNullOrEmpty(topText))
+            {
+                var lyricBrush = new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 148, 163, 184));
+                var ftLyric = new FormattedText(topText, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 9.5, lyricBrush, dpi);
+                ftLyric.MaxTextWidth = CardWidth - 8;
+                ftLyric.Trimming = TextTrimming.CharacterEllipsis;
+                dc.DrawText(ftLyric, new Point(cx - ftLyric.Width * 0.5, cardTop + 3));
+            }
+
+            // Основная метка (название ноты или аккорда)
             var noteBrush = isCurrent
                 ? Brushes.White
                 : new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 226, 232, 240));
-            var ftNote = new FormattedText(item.NoteLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, 13.5, noteBrush, dpi);
-            double noteY = string.IsNullOrEmpty(item.Lyric) ? cardTop + 8 : cardTop + 18;
+            double mainFontSize = item.NoteLabel.Length > 6 ? 11.5 : 13.5;
+            var ftNote = new FormattedText(item.NoteLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, mainFontSize, noteBrush, dpi);
+            ftNote.MaxTextWidth = CardWidth - 6;
+            ftNote.Trimming = TextTrimming.CharacterEllipsis;
+            double noteY = string.IsNullOrEmpty(topText) ? cardTop + 7 : cardTop + 16;
             dc.DrawText(ftNote, new Point(cx - ftNote.Width * 0.5, noteY));
 
+            // Состав нот аккорда (для шагов из 2..6 нот)
+            if (isMulti && !string.IsNullOrEmpty(item.SubNotesLabel))
+            {
+                var subBrush = new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 165, 180, 252));
+                var ftSub = new FormattedText(item.SubNotesLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, 8.8, subBrush, dpi);
+                ftSub.MaxTextWidth = CardWidth - 6;
+                ftSub.Trimming = TextTrimming.CharacterEllipsis;
+                dc.DrawText(ftSub, new Point(cx - ftSub.Width * 0.5, noteY + 16));
+            }
+
+            // Бейдж подсказки клавиш ПК
             if (_showKeyHints && !string.IsNullOrEmpty(item.KeyHint))
             {
-                var ftKey = new FormattedText(item.KeyHint, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, 10,
+                double hintFontSize = item.KeyHint.Length > 10 ? 8.8 : 9.8;
+                var ftKey = new FormattedText(item.KeyHint, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFont, hintFontSize,
                     new SolidColorBrush(Color.FromArgb((byte)(255 * opacity), 253, 224, 71)), dpi);
+                ftKey.MaxTextWidth = CardWidth - 10;
+                ftKey.Trimming = TextTrimming.CharacterEllipsis;
 
-                double pillW = Math.Min(CardWidth - 8, Math.Max(26, ftKey.Width + 10));
+                double pillW = Math.Min(CardWidth - 6, Math.Max(28, ftKey.Width + 10));
                 double pillH = 17.0;
-                double pillY = cardRect.Bottom - pillH - 5.0;
+                double pillY = cardRect.Bottom - pillH - 4.0;
 
                 dc.DrawRoundedRectangle(
                     new SolidColorBrush(Color.FromArgb((byte)(230 * opacity), 15, 18, 26)),
