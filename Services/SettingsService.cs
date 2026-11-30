@@ -22,6 +22,7 @@ public sealed class AppSettings
     public InstrumentTimbre PreferredGuitarTimbre { get; set; } = InstrumentTimbre.AcousticGuitar;
     public bool ShowNoteLabels { get; set; } = true;
     public bool ShowKeyboardHints { get; set; } = true;
+    public bool AutoShiftWindow { get; set; } = true;
     public int PianoBaseOctave { get; set; } = 3;
 
     // Прогресс курса

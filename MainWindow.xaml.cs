@@ -231,6 +231,9 @@ public partial class MainWindow : Window
     // =========================================================================
     private void InitializeInstruments()
     {
+        ChkAutoShiftPiano.IsChecked = _settings.AutoShiftWindow;
+        ChkAutoShiftGuitar.IsChecked = _settings.AutoShiftWindow;
+
         foreach (var item in MusicTheory.AllTimbres)
         {
             ComboPianoTimbre.Items.Add(item.DisplayName);
@@ -568,6 +571,7 @@ public partial class MainWindow : Window
 
     private void HighlightCurrentSongStep()
     {
+
         if (_activeSong == null) return;
 
         if (_songStepIndex >= _activeSong.Steps.Count)
@@ -575,11 +579,17 @@ public partial class MainWindow : Window
             FinishSong();
             return;
         }
+        
+        var step = _activeSong.Steps[_songStepIndex];
+        if (TryAutoShiftWindowForStep(step))
+        {
+            RebuildSongQteTracks();
+        }
+
 
         _songMatchedPianoNotes.Clear();
         _songMatchedGuitarStrings.Clear();
 
-        var step = _activeSong.Steps[_songStepIndex];
         FreePiano.SetTargetNotes(step.MidiNotes);
         FreeGuitar.SetHighlightedShape(step.GuitarPositions);
 
@@ -1688,10 +1698,27 @@ public partial class MainWindow : Window
         }
 
         // 2. Управление пианино с клавиатуры (без залипания подсветки)
-        if (!_keyToOffset.TryGetValue(actualKey, out int offset)) return;
         bool pianoVisible = ViewPiano.Visibility == Visibility.Visible ||
-                            (ViewLessonRunner.Visibility == Visibility.Visible && PanelExercisePiano.Visibility == Visibility.Visible);
+                         (ViewLessonRunner.Visibility == Visibility.Visible && PanelExercisePiano.Visibility == Visibility.Visible);
         if (!pianoVisible) return;
+
+        if (ViewPiano.Visibility == Visibility.Visible)
+        {
+            if (actualKey is Key.OemPlus or Key.Add)
+            {
+                e.Handled = true;
+                ShiftPianoOctave(1);
+                return;
+            }
+            if (actualKey is Key.OemMinus or Key.Subtract)
+            {
+                e.Handled = true;
+                ShiftPianoOctave(-1);
+                return;
+            }
+        }
+
+        if (!_keyToOffset.TryGetValue(actualKey, out int offset)) return;
 
         e.Handled = true;
         if (e.IsRepeat || _heldPianoNotes.ContainsKey(actualKey)) return;
@@ -1911,21 +1938,8 @@ public partial class MainWindow : Window
             _settings.PreferredGuitarTimbre = GetSelectedGuitarTimbre();
     }
 
-    private void OnOctaveDownClick(object sender, RoutedEventArgs e)
-    {
-        _settings.PianoBaseOctave = Math.Max(1, _settings.PianoBaseOctave - 1);
-        FreePiano.SetOctaveRange(_settings.PianoBaseOctave, 3);
-        UpdateKeyboardHintMaps();
-        if (_activeSong != null) RebuildSongQteTracks();
-    }
-
-    private void OnOctaveUpClick(object sender, RoutedEventArgs e)
-    {
-        _settings.PianoBaseOctave = Math.Min(5, _settings.PianoBaseOctave + 1);
-        FreePiano.SetOctaveRange(_settings.PianoBaseOctave, 3);
-        UpdateKeyboardHintMaps();
-        if (_activeSong != null) RebuildSongQteTracks();
-    }
+ private void OnOctaveDownClick(object sender, RoutedEventArgs e) => ShiftPianoOctave(-1);
+ private void OnOctaveUpClick(object sender, RoutedEventArgs e) => ShiftPianoOctave(1);
 
     private void OnPianoScaleChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -2001,4 +2015,116 @@ public partial class MainWindow : Window
         TxtRecognizedChord.Text = "—";
         TxtGuitarLiveInfo.Text = "Гриф очищен. Нажмите клавиши ладов или выберите аккорд.";
     }
+
+    private void OnAutoShiftChanged(object sender, RoutedEventArgs e)
+ {
+     if (_settings == null || sender is not CheckBox cb) return;
+
+     bool enabled = cb.IsChecked == true;
+     _settings.AutoShiftWindow = enabled;
+
+     if (ChkAutoShiftPiano != null && ChkAutoShiftPiano.IsChecked != enabled)
+         ChkAutoShiftPiano.IsChecked = enabled;
+     if (ChkAutoShiftGuitar != null && ChkAutoShiftGuitar.IsChecked != enabled)
+         ChkAutoShiftGuitar.IsChecked = enabled;
+
+     if (enabled && _activeSong != null && !_songCompleted && _songStepIndex < _activeSong.Steps.Count)
+     {
+         if (TryAutoShiftWindowForStep(_activeSong.Steps[_songStepIndex]))
+         {
+             RebuildSongQteTracks();
+         }
+     }
+ }
+
+ private bool TryAutoShiftWindowForStep(SongNoteStep step)
+ {
+     if (!_settings.AutoShiftWindow) return false;
+     bool changed = false;
+
+     // 1. Автосдвиг октавы пианино: если не все ноты шага помещаются в текущее окно [baseMidi .. baseMidi + 24],
+     // ищем ближайшее окно октавы, куда помещаются ВСЕ ноты данного шага.
+     int currBaseMidi = (_settings.PianoBaseOctave + 1) * 12;
+     bool pianoFitsCurrent = step.MidiNotes.All(m => m >= currBaseMidi && m <= currBaseMidi + 24);
+     if (!pianoFitsCurrent)
+     {
+         int bestOct = -1;
+         int bestDist = int.MaxValue;
+         for (int oct = 1; oct <= 5; oct++)
+         {
+             int candMin = (oct + 1) * 12;
+             int candMax = candMin + 24;
+             if (step.MidiNotes.All(m => m >= candMin && m <= candMax))
+             {
+                 int dist = Math.Abs(oct - _settings.PianoBaseOctave);
+                 if (dist < bestDist)
+                 {
+                     bestDist = dist;
+                     bestOct = oct;
+                 }
+             }
+         }
+
+         if (bestOct >= 1 && bestOct != _settings.PianoBaseOctave)
+         {
+             _settings.PianoBaseOctave = bestOct;
+             FreePiano.SetOctaveRange(bestOct, 3);
+             UpdateKeyboardHintMaps();
+             changed = true;
+         }
+     }
+
+     // 2. Автосдвиг гитарного грифа (на 5-й лад / возврат): сдвигаем только если текущее окно не вмещает шаг,
+     // а в новое окно помещаются ВСЕ клавиши данного шага.
+     if (!AllGuitarPositionsFitInWindow(step.GuitarPositions, _guitarBaseFret))
+     {
+         bool needsHigher = step.GuitarPositions.Any(p => p.Fret > 0 && p.Fret > _guitarBaseFret + 7);
+         int[] candidates = needsHigher
+             ? new[] { 5, 4, 3, 2, 1, 0 }
+             : new[] { 0, 1, 2, 3, 4, 5 };
+
+         foreach (int candBase in candidates)
+         {
+             if (candBase == _guitarBaseFret) continue;
+             if (AllGuitarPositionsFitInWindow(step.GuitarPositions, candBase))
+             {
+                 _guitarBaseFret = candBase;
+                 FreeGuitar.BaseFret = _guitarBaseFret;
+                 TxtBaseFretLabel.Text = $"{_guitarBaseFret + 1}–{_guitarBaseFret + 7}";
+                 changed = true;
+                 break;
+             }
+         }
+     }
+
+     return changed;
+ }
+
+ private static bool AllGuitarPositionsFitInWindow(IReadOnlyList<GuitarPosition> positions, int baseFret)
+ {
+     foreach (var pos in positions)
+     {
+         if (pos.Fret == 0) continue; // Открытая струна доступна в любой позиции
+         int offset = pos.Fret - (baseFret + 1);
+         if (offset < 0 || offset >= 7) return false;
+         if (string.IsNullOrEmpty(MusicTheory.GuitarKeyboardGridLabels[pos.StringIndex, offset]))
+         {
+             return false;
+         }
+     }
+     return true;
+ }
+ 
+ private void ShiftPianoOctave(int delta)
+ {
+     int next = Math.Clamp(_settings.PianoBaseOctave + delta, 1, 5);
+     if (next == _settings.PianoBaseOctave) return;
+
+     _settings.PianoBaseOctave = next;
+     FreePiano.SetOctaveRange(_settings.PianoBaseOctave, 3);
+     UpdateKeyboardHintMaps();
+     if (_activeSong != null) RebuildSongQteTracks();
+ }
+
+
 }
